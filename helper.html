@@ -1,366 +1,32 @@
-﻿<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Ch3ckmatr</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ch3ckmatr</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #161512;
-  --panel: #211f1b;
-  --panel2: #302e29;
-  --border: #393730;
-  --text: #e8e6e3;
-  --muted: #99968e;
-  --accent: #81b64c;
-  --green: #81b64c;
-}
-
-
-* {
-  box-sizing: border-box;
-}
-
-
-body {
-  margin: 0;
-  padding: 18px;
-  background: var(--bg);
-  color: var(--text);
-  font: 13px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
-
-
-.container {
-  max-width: 520px;
-  margin: auto;
-}
-
-
-h1 {
-  font-size: 16px;
-  font-weight: 750;
-  margin: 0 0 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-
-.logo-icon {
-  width: 29px;
-  height: 29px;
-  border-radius: 9px;
-  background: #354a29;
-  color: #a4d66c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  font-weight: 900;
-}
-
-
-.dim {
-  color: var(--muted);
-}
-
-
-#link {
-  font-size: 11px;
-  font-weight: 600;
-  background: #252820;
-  padding: 5px 9px;
-  border-radius: 20px;
-  border: 1px solid #414a35;
-}
-
-
-#link.connected {
-  color: var(--green);
-}
-
-
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 15px;
-  margin-bottom: 12px;
-}
-
-
-.eval-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-
-.small-label {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: .8px;
-}
-
-
-.evalrow {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-
-#eval {
-  font-size: 34px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  min-width: 85px;
-  letter-spacing: -1.5px;
-}
-
-
-.bar {
-  flex: 1;
-  height: 12px;
-  background: #35332e;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid #454239;
-}
-
-
-#fill {
-  height: 100%;
-  width: 50%;
-  background: linear-gradient(90deg, #81b64c, #a5d46d);
-  border-radius: 20px;
-  transition: width .3s ease;
-}
-
-
-.best-card {
-  background: linear-gradient(135deg, #252b20, #211f1b);
-  border: 1px solid #46553a;
-  border-radius: 12px;
-  padding: 15px;
-  margin-bottom: 12px;
-}
-
-
-.best-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-
-#best {
-  font-size: 25px;
-  font-weight: 800;
-  color: #a5d46d;
-  letter-spacing: .5px;
-}
-
-
-#pv {
-  color: #b6b5ad;
-  word-break: break-word;
-  min-height: 2.8em;
-  font-size: 12px;
-  line-height: 1.8;
-  margin-top: 9px;
-}
-
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 9px 0;
-}
-
-
-#dl {
-  color: var(--accent);
-  font-size: 14px;
-}
-
-
-input[type=range] {
-  width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
-  margin: 12px 0 5px;
-}
-
-
-select, button {
-  background: var(--panel2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font: inherit;
-  cursor: pointer;
-  outline: none;
-  transition: .2s;
-}
-
-
-select {
-  flex: 1;
-  min-width: 0;
-}
-
-
-button {
-  background: #81b64c;
-  border-color: #81b64c;
-  color: #172010;
-  font-weight: 700;
-  padding-left: 15px;
-  padding-right: 15px;
-}
-
-
-button:hover {
-  background: #95c65e;
-  border-color: #95c65e;
-}
-
-
-select:hover {
-  border-color: #81b64c;
-}
-
-
-.controls {
-  margin-top: 12px;
-}
-
-
-#status {
-  margin-top: 13px;
-  font-size: 11px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--green);
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-
-@media(max-width:350px) {
-  body { padding: 11px; }
-  #eval { font-size: 28px; min-width: 70px; }
-  #best { font-size: 21px; }
-  .card, .best-card { padding: 12px; }
-}
-</style>
-</head>
-
-
-<body>
-<div class="container">
-
-
-<h1>
-  <span class="logo">
-    <span class="logo-icon">♟</span>
-    <span>Ch3ckmatr</span>
-  </span>
-  <span class="dim" id="link">waiting for chess.com…</span>
-</h1>
-
-
-<div class="card">
-  <div class="eval-header">
-    <span class="small-label">Position evaluation</span>
-    <span class="small-label">Stockfish 19</span>
-  </div>
-
-
-  <div class="evalrow">
-    <div id="eval">–</div>
-    <div class="bar">
-      <div id="fill"></div>
-    </div>
-  </div>
+  :root{color-scheme:dark}
+  body{margin:0;padding:14px;background:#262421;color:#e8e6e3;font:14px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  h1{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .dim{color:#9a9794}.row{display:flex;justify-content:space-between;gap:8px;margin:8px 0}
+  #eval{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:90px}
+  .evalrow{display:flex;align-items:center;gap:12px}
+  .bar{flex:1;height:14px;background:#1a1a1a;border-radius:7px;overflow:hidden;border:1px solid #3d3a37}
+  #fill{height:100%;width:50%;background:#f2f2f2;transition:width .25s}
+  #best{font-weight:700;color:#7fc46a}
+  #pv{color:#bdbab6;word-break:break-word;min-height:2.8em}
+  input[type=range]{width:100%;accent-color:#7fa650}
+  select,button{background:#3a3733;color:#e8e6e3;border:1px solid #4d4944;border-radius:5px;padding:4px 8px;font:inherit;cursor:pointer}
+  #status{margin-top:10px}
+</style></head><body>
+<h1><span>Ch3ckmatr</span><span class="dim" id="link">waiting for chess.com…</span></h1>
+<div class="evalrow"><div id="eval">–</div><div class="bar"><div id="fill"></div></div></div>
+<div class="row"><span class="dim">Best move</span><span id="best">–</span></div>
+<div id="pv"></div>
+<div class="row"><span>Search depth</span><b id="dl">16</b></div>
+<input id="depth" type="range" min="1" max="30" value="16">
+<div class="row">
+  <select id="side"><option value="auto">Side to move: auto</option><option value="w">White to move</option><option value="b">Black to move</option></select>
+  <button id="again">Re-analyze</button>
 </div>
-
-
-<div class="best-card">
-  <div class="best-top">
-    <span class="small-label">Best move</span>
-    <span style="font-size:11px;color:#a5d46d">ENGINE PICK</span>
-  </div>
-
-
-  <div id="best">–</div>
-
-
-  <div class="small-label" style="margin-top:13px">Principal variation</div>
-  <div id="pv"></div>
-</div>
-
-
-<div class="card">
-  <div class="row">
-    <span class="small-label">Search depth</span>
-    <b id="dl">16</b>
-  </div>
-
-
-  <input id="depth" type="range" min="1" max="30" value="16">
-
-
-  <div class="row controls">
-    <select id="side">
-      <option value="auto">Side to move: auto</option>
-      <option value="w">White to move</option>
-      <option value="b">Black to move</option>
-    </select>
-
-
-    <button id="again">↻ Analyze</button>
-  </div>
-
-
-  <div id="status">
-    <span class="status-dot"></span>
-    Starting engine…
-  </div>
-</div>
-
-
-</div>
-
-
+<div id="status" class="dim">Starting engine…</div>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -370,9 +36,7 @@ var opener_ = window.opener || (window.parent !== window ? window.parent : null)
 try { depth = +localStorage.getItem("sfxDepth") || 16; } catch (e) {}
 $("depth").value = depth; $("dl").textContent = depth;
 
-
 function post(c) { if (ready) worker.postMessage(c); else queue.push(c); }
-
 
 function parseInfo(line) {
   if (line.indexOf("info ") !== 0 || line.indexOf(" pv ") < 0) return null;
@@ -391,7 +55,6 @@ function winPct(sc) {
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }
 function reply(m) { if (opener_ && replyOrigin) try { opener_.postMessage(m, replyOrigin); } catch (e) {} }
-
 
 function startEngine() {
   worker = new Worker("engine/stockfish-19-lite-single.js");
@@ -426,7 +89,6 @@ function onLine(line) {
   if (info.depth >= Math.min(6, depth)) reply({ type: "sfx-move", key: active.key, uci: info.pv[0], depth: info.depth });
 }
 
-
 var position = null;
 function analyze() {
   if (!position) return;
@@ -436,8 +98,8 @@ function analyze() {
   active = { id: Date.now() + Math.random(), key: position.key, turn: turn };
   pending.push(active.id); last = null;
   $("eval").textContent = "…"; $("best").textContent = "…"; $("pv").textContent = ""; $("status").textContent = "Thinking…";
+  post("position fen " + fen); post("go depth " + depth);
 }
-
 
 window.addEventListener("message", function (ev) {
   if (ev.source !== opener_ || !ev.data || ev.data.type !== "sfx-position") return;
@@ -445,14 +107,12 @@ window.addEventListener("message", function (ev) {
   var m = ev.data;
   if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^([KQkq]+|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
   position = m; $("link").textContent = "connected";
-  $("link").classList.add("connected");
   analyze();
 });
 $("depth").oninput = function () { $("dl").textContent = this.value; };
 $("depth").onchange = function () { depth = +this.value; try { localStorage.setItem("sfxDepth", depth); } catch (e) {} analyze(); };
 $("side").onchange = function () { side = this.value; analyze(); };
 $("again").onclick = analyze;
-
 
 document.addEventListener("keydown", function (e) {
   if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
@@ -461,10 +121,7 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-
 startEngine();
 if (opener_) { try { opener_.postMessage({ type: "sfx-ready" }, "*"); } catch (e) {} }
 else $("link").textContent = "open via the bookmarklet";
-</script>
-</body>
-</html>
+</script></body></html>
