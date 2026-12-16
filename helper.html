@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ch3ckmatr</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;padding:14px;background:#262421;color:#e8e6e3;font:14px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  h1{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .dim{color:#9a9794}.row{display:flex;justify-content:space-between;gap:8px;margin:8px 0}
+  #eval{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:90px}
+  .evalrow{display:flex;align-items:center;gap:12px}
+  .bar{flex:1;height:14px;background:#1a1a1a;border-radius:7px;overflow:hidden;border:1px solid #3d3a37}
+  #fill{height:100%;width:50%;background:#f2f2f2;transition:width .25s}
+  #best{font-weight:700;color:#7fc46a}
+  #pv{color:#bdbab6;word-break:break-word;min-height:2.8em}
+  input[type=range]{width:100%;accent-color:#7fa650}
+  select,button{background:#3a3733;color:#e8e6e3;border:1px solid #4d4944;border-radius:5px;padding:4px 8px;font:inherit;cursor:pointer}
+  #status{margin-top:10px}
+</style>
+<style>
+* { box-sizing: border-box; }
+
+html, body { width: 100%; min-height: 100%; margin: 0; }
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: #fff3e7;
+  background:
+    radial-gradient(ellipse at 12% 28%, rgba(119,18,33,.78), transparent 46%),
+    radial-gradient(ellipse at 86% 82%, rgba(78,17,24,.62), transparent 48%),
+    linear-gradient(145deg, #18080b, #090708 56%, #1b090b);
+  font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.background-art { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage { position: relative; z-index: 1; display: flex; justify-content: center; min-height: 100vh; padding: 18px 14px 24px; }
+.app { width: min(710px, 100%); margin: auto; }
+.brand-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.brand-mark { display: flex; align-items: center; gap: 12px; }
+.brand-icon { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border: 1px solid #d5a85e; border-radius: 13px; background: linear-gradient(145deg, #9f3938, #64272a); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 8px rgba(0,0,0,.24); }
+.brand-icon svg { width: 44px; height: 44px; }
+.brand-name { display: block; margin: 0; color: #fff3e7; font-size: clamp(20px, 3vw, 29px); font-weight: 800; letter-spacing: -.5px; }
+#link { flex: 0 0 auto; padding: 6px 12px; border: 1px solid rgba(232,71,66,.9); border-radius: 999px; background: rgba(58,9,15,.84); color: #f4d2c2; font-size: 11px; font-weight: 650; }
+#link.connected { color: #f5c779; }
+.card { margin-bottom: 14px; padding: 18px 21px; border: 1px solid rgba(221,130,77,.78); border-radius: 17px; background: linear-gradient(120deg, rgba(48,10,14,.96), rgba(24,7,10,.94) 70%); box-shadow: inset 0 1px 0 rgba(255,220,168,.08), 0 12px 32px rgba(0,0,0,.3); backdrop-filter: blur(7px); }
+.best-card { border-color: rgba(222,91,67,.9); background: linear-gradient(125deg, rgba(77,12,19,.97), rgba(32,7,11,.96)); box-shadow: inset 4px 0 0 #f2bf6e, 0 12px 32px rgba(0,0,0,.32); }
+.card-heading, .best-heading, .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-heading, .best-heading { margin-bottom: 12px; }
+.label { color: #f5c779; font-size: 11px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+.eval-row { display: flex; align-items: center; gap: 18px; }
+#eval { min-width: 62px; color: #fff6ed; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.eval-bar { height: 16px; flex: 1; overflow: hidden; border: 1px solid rgba(235,196,159,.4); border-radius: 999px; background: rgba(48,30,27,.88); }
+#fill { width: 50%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #bc122d, #e74e4a 65%, #ffd27b); transition: width .3s ease; }
+#best { min-height: 34px; margin-bottom: 12px; color: #ffe3a2; font-size: 25px; font-weight: 850; letter-spacing: .5px; }
+#pv { min-height: 2.2em; color: #d3bdb3; font-size: 12px; line-height: 1.8; word-break: break-word; }
+.row { margin: 8px 0; }
+#dl { color: #f05454; font-size: 15px; font-variant-numeric: tabular-nums; }
+input[type="range"] { display: block; width: 100%; margin: 10px 0 15px; accent-color: #dd3341; cursor: pointer; }
+.controls { display: flex; gap: 10px; }
+select, button { min-height: 42px; padding: 8px 12px; border: 1px solid rgba(192,106,77,.58); border-radius: 10px; color: #fff3e7; font: inherit; }
+select { min-width: 0; flex: 1; background: rgba(45,18,17,.96); }
+button { flex: 0 0 auto; border-color: #ec6860; background: linear-gradient(135deg, #d32939, #9b1227); color: #fff7ed; font-weight: 750; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 3px; }
+#status { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #c8b7ae; font-size: 11px; }
+.status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #e4a85f; box-shadow: 0 0 9px rgba(255,190,100,.45); }
+@media (max-width: 560px) {
+  .stage { padding: 14px 11px 20px; }
+  .brand-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .brand-icon { width: 46px; height: 46px; }
+  .brand-icon svg { width: 39px; height: 39px; }
+  .card { padding: 15px 14px; border-radius: 15px; }
+  .eval-row { gap: 10px; }
+  #eval { min-width: 48px; font-size: 23px; }
+  select, button { min-height: 40px; padding: 7px 9px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .label { font-size: 10px; }
+  .controls { flex-direction: column; }
+  button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<svg class="background-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="curtain" x2=".95" y2="1">
+      <stop stop-color="#811322" stop-opacity=".94"/>
+      <stop offset=".48" stop-color="#4c0d18" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#1b090d" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#f8b86d" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#e26442" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stars" width="118" height="103" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="18" r="1.5" fill="#ffdca2" opacity=".8"/>
+      <circle cx="68" cy="47" r="1" fill="#ffe9c7" opacity=".58"/>
+      <circle cx="102" cy="81" r="1.4" fill="#ffb57d" opacity=".55"/>
+      <circle cx="37" cy="89" r=".8" fill="#fff3dd" opacity=".6"/>
+    </pattern>
+    <g id="snowflake" fill="none" stroke="#e7f2ff" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-31V31M0 0 27-16M0 0 27 16M0 0-27 16M0 0-27-16" stroke-width="2.5"/>
+      <path d="M0-17l-7-8m7 8 7-8m-7 42-7 8m7-8 7 8M15-9l8 0m-8 0 4-8M15 9l8 0m-8 0 4 8M-15 9l-8 0m8 0-4 8M-15-9l-8 0m8 0-4-8" stroke-width="2.2"/>
+      <path d="m0-5 4 2v5l-4 3-4-3v-5z" fill="#e7f2ff" fill-opacity=".72" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#stars)"/>
+  <path d="M0 0h520C423 65 329 113 228 140 134 165 51 215 0 294Z" fill="url(#curtain)"/>
+  <path d="M0 226C117 140 245 133 424 5" fill="none" stroke="#d63843" stroke-width="3" opacity=".8"/>
+  <path d="M0 255C124 168 260 155 457 0" fill="none" stroke="#f1b85d" stroke-width="1.4" opacity=".74"/>
+  <path d="M0 280C118 201 238 192 357 116" fill="none" stroke="#6b1521" stroke-width="14" opacity=".38"/>
+  <path d="M1600 0h-222c67 72 135 111 222 137Z" fill="#340c12" opacity=".48"/>
+  <g opacity=".72">
+    <use href="#snowflake" transform="translate(360 220) scale(1.05)"/>
+    <use href="#snowflake" transform="translate(1280 142) scale(.8)"/>
+    <use href="#snowflake" transform="translate(1410 362) scale(.64)"/>
+    <use href="#snowflake" transform="translate(190 340) scale(.72)"/>
+    <use href="#snowflake" transform="translate(1040 270) scale(.46)" opacity=".55"/>
+    <use href="#snowflake" transform="translate(735 112) scale(.38)" opacity=".5"/>
+  </g>
+  <g>
+    <circle cx="126" cy="510" r="20" fill="url(#glow)" opacity=".34"/>
+    <circle cx="1482" cy="239" r="24" fill="url(#glow)" opacity=".3"/>
+    <circle cx="1180" cy="520" r="16" fill="url(#glow)" opacity=".26"/>
+    <circle cx="475" cy="590" r="13" fill="url(#glow)" opacity=".22"/>
+    <circle cx="970" cy="400" r="10" fill="url(#glow)" opacity=".2"/>
+  </g>
+</svg>
+<main class="stage">
+  <div class="app">
+    <header class="brand-header">
+      <div class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 12.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm-3.1 1.4c-.5 2.4.2 4.7 1.7 6.3l-5 5.4h12.8l-5-5.4c1.5-1.6 2.2-3.9 1.7-6.3h-6.2Zm-5.4 12.8h17v2H7.5v-2Z" fill="#f2eee3"/>
+            <path d="M11.5 9.2c.2-3.5 3.4-6.1 7.7-6.2l2.2 5.5-9.5 2.2-.4-1.5Z" fill="#c84743"/>
+            <circle cx="21.4" cy="3.2" r="2" fill="#fff4e8"/>
+            <path d="M11.7 9.6 21 7.4" fill="none" stroke="#f4d18c" stroke-linecap="round" stroke-width=".8"/>
+          </svg>
+        </span>
+        <h1 class="brand-name">Ch3ckmatr</h1>
+      </div>
+      <span class="dim" id="link">waiting for chess.com…</span>
+    </header>
+
+    <section class="card" aria-label="Position evaluation">
+      <div class="card-heading">
+        <span class="label">Position evaluation</span>
+        <span class="label">Stockfish 19</span>
+      </div>
+      <div class="eval-row">
+        <div id="eval">–</div>
+        <div class="eval-bar"><div id="fill"></div></div>
+      </div>
+    </section>
+
+    <section class="card best-card" aria-label="Best move">
+      <div class="best-heading">
+        <span class="label">Best move</span>
+        <span class="label">Engine pick</span>
+      </div>
+      <div id="best">–</div>
+      <div class="label">Principal variation</div>
+      <div id="pv"></div>
+    </section>
+
+    <section class="card" aria-label="Analysis controls">
+      <div class="row">
+        <span class="label">Search depth</span>
+        <b id="dl">16</b>
+      </div>
+      <input id="depth" type="range" min="1" max="30" value="16">
+      <div class="controls">
+        <select id="side">
+          <option value="auto">Side to move: auto</option>
+          <option value="w">White to move</option>
+          <option value="b">Black to move</option>
+        </select>
+        <button id="again" type="button">↻ Analyze</button>
+      </div>
+      <div id="status" class="dim"><span class="status-dot" aria-hidden="true"></span>Starting engine…</div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var worker, ready = false, queue = [], pending = [], active = null, last = null;
+var depth = 16, side = "auto", replyOrigin = null;
+var opener_ = window.opener || (window.parent !== window ? window.parent : null);
+try { depth = +localStorage.getItem("sfxDepth") || 16; } catch (e) {}
+$("depth").value = depth; $("dl").textContent = depth;
+
+function post(c) { if (ready) worker.postMessage(c); else queue.push(c); }
+
+function parseInfo(line) {
+  if (line.indexOf("info ") !== 0 || line.indexOf(" pv ") < 0) return null;
+  var d = / depth (\d+)/.exec(line), s = / score (cp|mate) (-?\d+)/.exec(line);
+  if (!d || !s || / (lowerbound|upperbound)/.test(line)) return null;
+  return { depth: +d[1], type: s[1], value: +s[2], pv: line.split(" pv ")[1].trim().split(/\s+/) };
+}
+function fmt(sc) {
+  if (sc.mate !== undefined) return sc.mate === 0 ? "0-1" : (sc.mate < 0 ? "-" : "") + "M" + Math.abs(sc.mate);
+  var v = sc.cp / 100, s = Math.abs(v).toFixed(1);
+  return s === "0.0" ? "0.0" : (v < 0 ? "-" : "") + s;
+}
+function winPct(sc) {
+  if (sc.mate !== undefined) return sc.mate > 0 ? 100 : 0;
+  var cp = Math.max(-1500, Math.min(1500, sc.cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+function reply(m) { if (opener_ && replyOrigin) try { opener_.postMessage(m, replyOrigin); } catch (e) {} }
+
+function startEngine() {
+  worker = new Worker("engine/stockfish-19-lite-single.js");
+  worker.onmessage = function (ev) { onLine(String(ev.data)); };
+  worker.onerror = function (ev) { $("status").textContent = "Engine error: " + (ev.message || "could not start"); };
+  worker.postMessage("uci");
+}
+function onLine(line) {
+  if (line === "uciok") {
+    ready = true; worker.postMessage("setoption name Hash value 32"); worker.postMessage("isready");
+    queue.splice(0).forEach(function (c) { worker.postMessage(c); });
+    $("status").textContent = "Engine ready"; return;
+  }
+  if (line.indexOf("bestmove") === 0) {
+    var id = pending.shift();
+    if (!active || active.id !== id) return;
+    var mv = line.split(/\s+/)[1];
+    if (!mv || mv === "(none)") { $("best").textContent = "–"; $("pv").textContent = ""; $("status").textContent = "No legal moves (game over)"; reply({ type: "sfx-move", key: active.key, uci: "(none)" }); return; }
+    $("best").textContent = mv;
+    $("status").textContent = "Done · depth " + (last ? last.depth : depth);
+    reply({ type: "sfx-move", key: active.key, uci: mv, done: true });
+    return;
+  }
+  if (!active || pending.length > 1) return;
+  var info = parseInfo(line); if (!info) return;
+  var sign = active.turn === "w" ? 1 : -1;
+  var sc = info.type === "mate" ? { mate: info.value * sign } : { cp: info.value * sign };
+  last = { depth: info.depth };
+  $("eval").textContent = fmt(sc); $("fill").style.width = winPct(sc).toFixed(1) + "%";
+  $("best").textContent = info.pv[0]; $("pv").textContent = info.pv.slice(0, 8).join(" ");
+  $("status").textContent = "Depth " + info.depth + " / " + depth + " …";
+  if (info.depth >= Math.min(6, depth)) reply({ type: "sfx-move", key: active.key, uci: info.pv[0], depth: info.depth });
+}
+
+var position = null;
+function analyze() {
+  if (!position) return;
+  var turn = side === "auto" ? position.turn : side, ep = side === "auto" ? position.ep : "-";
+  var fen = position.placement + " " + turn + " " + position.castling + " " + ep + " 0 1";
+  if (pending.length) post("stop");
+  active = { id: Date.now() + Math.random(), key: position.key, turn: turn };
+  pending.push(active.id); last = null;
+  $("eval").textContent = "…"; $("best").textContent = "…"; $("pv").textContent = ""; $("status").textContent = "Thinking…";
+  post("position fen " + fen); post("go depth " + depth);
+}
+
+window.addEventListener("message", function (ev) {
+  if (ev.source !== opener_ || !ev.data || ev.data.type !== "sfx-position") return;
+  replyOrigin = ev.origin;
+  var m = ev.data;
+  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^([KQkq]+|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
+  position = m; $("link").textContent = "connected";
+  analyze();
+});
+$("depth").oninput = function () { $("dl").textContent = this.value; };
+$("depth").onchange = function () { depth = +this.value; try { localStorage.setItem("sfxDepth", depth); } catch (e) {} analyze(); };
+$("side").onchange = function () { side = this.value; analyze(); };
+$("again").onclick = analyze;
+
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
+    e.preventDefault();
+    if (opener_ && replyOrigin) try { opener_.postMessage({ type: "sfx-toggle" }, replyOrigin); } catch (x) {}
+  }
+});
+
+startEngine();
+if (opener_) { try { opener_.postMessage({ type: "sfx-ready" }, "*"); } catch (e) {} }
+else $("link").textContent = "open via the bookmarklet";
+</script></body></html>
