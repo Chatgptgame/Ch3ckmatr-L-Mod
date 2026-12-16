@@ -1,6 +1,6 @@
-# ♟️ Chess.com AI Mod – Ch3ckmatr Modification
+                                                           ♟️ (Chess.com AI Mod – Ch3ckmatr Modification) ♟️
 
-## About the Project
+About the Project
 
 This project is a modified version of the original **Ch3ckmatr** script, originally created by [Skyly303](https://github.com/Skyly303/Ch3ckmatr).
 
@@ -35,7 +35,7 @@ Although the recommendations are generally very strong, the AI is not perfect. I
 
 **Important:** The AI does not guarantee a win, and its recommendations should not be considered 100% accurate.
 
-## Performance & Accuracy
+ Performance & Accuracy
 
 In my own testing, the recommendations have been consistently strong, and I have personally had very good results using the modification.
 
@@ -43,7 +43,7 @@ However, individual results may vary depending on the opponent, game conditions,
 
 There is no guarantee that the AI will always find the objectively best move.
 
-## Compatibility
+ Compatibility
 
 This modification is designed for use with Chess.com.
 
@@ -63,7 +63,7 @@ If you choose to experiment with it, you are responsible for understanding and f
 
 **Use at your own risk.**
 
-## Credits & Disclaimer
+ Credits & Disclaimer
 
 - **Original creator:** [Skyly303](https://github.com/Skyly303)
 - **Original project:** [Ch3ckmatr](https://github.com/Skyly303/Ch3ckmatr)
