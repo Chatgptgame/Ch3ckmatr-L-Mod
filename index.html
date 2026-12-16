@@ -208,8 +208,8 @@ code {
     <ol class="steps">
       <li><span>Show your bookmarks bar (<code>Ctrl+Shift+B</code>), then <b>drag the red button onto the bookmarks bar</b>.</span></li>
       <li><span>Open a Chess.com analysis board, puzzle, bot game, or completed game, then click the bookmark.</span></li>
-      <li><span>A floating panel shows the evaluation and top three moves. Green marks the best move, yellow the second-best, and red the third-best. Drag the panel by its title bar.</span></li>
-      <li><span>Press <code>Ctrl+E</code> to show or hide the panel and arrows.</span></li>
+      <li><span>A floating panel will display the evaluation and best move, while an arrow appears on the chessboard. You can drag the panel using its title bar.</span></li>
+      <li><span>Press <code>Ctrl+E</code> to show or hide the panel and arrow.</span></li>
       <li><span>Click the bookmark again to disable it.</span></li>
     </ol>
   </section>
@@ -224,27 +224,21 @@ function bookmarklet(HELPER) {
   var ORIGIN = new URL(HELPER).origin;
   var panel = null, frame = null, pop = null, hidden = false;
   var START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
-  // best -> second -> third : green, yellow, red  [fill, stroke, size]
-  var RANKS = [
-    ["#7fc46a", "#2d5a1e", 1],
-    ["#ffd84a", "#8a6d00", 0.8],
-    ["#ff5c5c", "#8f1f1f", 0.65]
-  ];
-  var boardEl = null, svg = null, polys = null;
+  var boardEl = null, svg = null, polys = [];
   var candidate = null, analyzed = null, prevGrid = null, lost = {}, current = null, timer = null;
 
   /* ---------- helper window: floating panel (popup as fallback) ---------- */
   function target() { return frame ? frame.contentWindow : pop; }
 
   function openPopup() {
-    pop = W.open(HELPER, "sfxhelper", "width=340,height=500");
+    pop = W.open(HELPER, "sfxhelper", "width=340,height=470");
     if (!pop) alert("Popup blocked. Allow popups for this site, then click the bookmark again.");
     return !!pop;
   }
 
   function buildPanel() {
     panel = document.createElement("div");
-    panel.style.cssText = "position:fixed;top:16px;right:16px;width:340px;height:524px;z-index:2147483647;" +
+    panel.style.cssText = "position:fixed;top:16px;right:16px;width:340px;height:494px;z-index:2147483647;" +
       "background:#262421;border:1px solid #4d4944;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.55);overflow:hidden;";
     var bar = document.createElement("div");
     bar.textContent = "Ch3ckmatr \u00b7 Ctrl+E hide";
@@ -252,7 +246,7 @@ function bookmarklet(HELPER) {
       "font:12px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:move;user-select:none;touch-action:none;";
     frame = document.createElement("iframe");
     frame.src = HELPER;
-    frame.style.cssText = "display:block;border:0;width:100%;height:500px;background:#262421;";
+    frame.style.cssText = "display:block;border:0;width:100%;height:470px;background:#262421;";
     panel.appendChild(bar); panel.appendChild(frame);
     document.documentElement.appendChild(panel);
 
@@ -380,11 +374,13 @@ function bookmarklet(HELPER) {
     return [].map.call(b.querySelectorAll(".highlight"), function (h) { return squareOf([].slice.call(h.classList)); });
   }
 
-  /* ---------- arrows (best = green, 2nd = yellow, 3rd = red) ---------- */
+  /* ---------- arrow ---------- */
   function center(i, flipped) { var f = i % 8, r = i >> 3; return [(flipped ? 7 - f : f) * 100 + 50, (flipped ? r : 7 - r) * 100 + 50]; }
-  function arrow(x1, y1, x2, y2, k) {
+  function arrow(x1, y1, x2, y2, offset) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy); if (len < 1) return "";
-    var ux = dx / len, uy = dy / len, px = -uy, py = ux, w = 11 * k, hw = 30 * k, hl = 40, t = 8;
+    var ux = dx / len, uy = dy / len, px = -uy, py = ux, w = 11, hw = 30, hl = 40, t = 8;
+    var shift = offset || 0;
+    x1 += px * shift; y1 += py * shift; x2 += px * shift; y2 += py * shift;
     var sx = x1 + ux * t, sy = y1 + uy * t, bx = x2 - ux * hl, by = y2 - uy * hl;
     function p(x, y) { return x.toFixed(1) + "," + y.toFixed(1); }
     return [p(sx + px * w, sy + py * w), p(bx + px * w, by + py * w), p(bx + px * hw, by + py * hw), p(x2, y2),
@@ -397,29 +393,31 @@ function bookmarklet(HELPER) {
     svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 800 800");
     svg.setAttribute("style", "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:150");
+    var fills = ["#7fc46a", "#f4d14d", "#e35353"], strokes = ["#2d5a1e", "#806a08", "#7b2020"];
     polys = [];
-    // add red first and green last so the best move sits on top
-    for (var i = RANKS.length - 1; i >= 0; i--) {
-      var p = document.createElementNS(NS, "polygon");
-      p.setAttribute("fill", RANKS[i][0]); p.setAttribute("fill-opacity", "0.85");
-      p.setAttribute("stroke", RANKS[i][1]); p.setAttribute("stroke-opacity", "0.6"); p.setAttribute("stroke-width", "2");
-      svg.appendChild(p);
-      polys[i] = p;
+    for (var i = 0; i < 3; i++) {
+      var poly = document.createElementNS(NS, "polygon");
+      poly.setAttribute("fill", fills[i]); poly.setAttribute("fill-opacity", "0.85");
+      poly.setAttribute("stroke", strokes[i]); poly.setAttribute("stroke-opacity", "0.6"); poly.setAttribute("stroke-width", "2");
+      polys.push(poly); svg.appendChild(poly);
     }
     boardEl.appendChild(svg);
     applyHidden();
     return true;
   }
   function drawMoves(moves) {
-    if (!current || !ensureOverlay()) return;
-    for (var i = 0; i < RANKS.length; i++) {
+    if (!current) return;
+    if (!Array.isArray(moves) || !moves.length) { clearArrow(); return; }
+    if (!ensureOverlay()) return;
+    clearArrow();
+    for (var i = 0; i < Math.min(3, moves.length); i++) {
       var uci = moves[i];
-      if (!uci || uci.length < 4) { polys[i].setAttribute("points", ""); continue; }
+      if (typeof uci !== "string" || uci.length < 4) continue;
       var a = center(sqIndex(uci.substr(0, 2)), current.flipped), b = center(sqIndex(uci.substr(2, 2)), current.flipped);
-      polys[i].setAttribute("points", arrow(a[0], a[1], b[0], b[1], RANKS[i][2]));
+      polys[i].setAttribute("points", arrow(a[0], a[1], b[0], b[1], i === 1 ? -12 : i === 2 ? 12 : 0));
     }
   }
-  function clearArrow() { if (polys) for (var i = 0; i < polys.length; i++) polys[i].setAttribute("points", ""); }
+  function clearArrow() { for (var i = 0; i < polys.length; i++) polys[i].setAttribute("points", ""); }
 
   /* ---------- talking to the helper ---------- */
   function send(msg) { try { target().postMessage(msg, ORIGIN); } catch (e) {} }
@@ -429,8 +427,9 @@ function bookmarklet(HELPER) {
     var m = ev.data;
     if (m.type === "sfx-ready") { if (current) send(current.msg); }
     else if (m.type === "sfx-toggle") toggleHidden();
+    else if (m.type === "sfx-moves" && current && m.key === current.key) drawMoves(m.moves);
     else if (m.type === "sfx-move" && current && m.key === current.key) {
-      if (Array.isArray(m.moves) && m.moves.length) drawMoves(m.moves.slice(0, 3).map(String)); else clearArrow();
+      if (m.uci && m.uci !== "(none)") drawMoves([m.uci]); else clearArrow();
     }
   }
   W.addEventListener("message", onMessage);
@@ -452,8 +451,8 @@ function bookmarklet(HELPER) {
   function tick() {
     if (pop && pop.closed) { stop(); return; }
     var b = findBoard();
-    if (!b) { if (boardEl) { boardEl = svg = polys = null; prevGrid = candidate = analyzed = current = null; } return; }
-    if (b !== boardEl) { boardEl = b; svg = polys = null; prevGrid = candidate = analyzed = null; lost = {}; }
+    if (!b) { if (boardEl) { boardEl = svg = null; polys = []; prevGrid = candidate = analyzed = current = null; } return; }
+    if (b !== boardEl) { boardEl = b; svg = null; polys = []; prevGrid = candidate = analyzed = null; lost = {}; }
     var read = readBoard(b); if (!read) return;
     var place = placement(read.grid);
     if (current && current.flipped !== read.flipped) { current.flipped = read.flipped; current.msg.flipped = read.flipped; send(current.msg); }
