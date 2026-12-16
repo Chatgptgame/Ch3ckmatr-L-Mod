@@ -1,24 +1,220 @@
 <!doctype html>
 <html lang="en"><head>
  <link rel="shortcut icon" type="image/x-icon" href="ch3ckmatr.png">
-<meta charset="utf-8"><title>Ch3ckmatr bookmarklet</title>
+<meta charset="utf-8"><title>Ch3ckmatr Mod · Bookmarklet</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:dark}
-body{max-width:620px;margin:40px auto;padding:0 16px;background:#262421;color:#e8e6e3;font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-a.bm{display:inline-block;background:#7fa650;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;cursor:grab}
-code{background:#1f1d1b;padding:1px 5px;border-radius:4px}.dim{color:#9a9794}
+:root {
+  color-scheme: dark;
+  --gold: #f5c779;
+  --text: #fff3e7;
+  --muted: #c8b7ae;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 38px 16px;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 12% 28%, rgba(119,18,33,.78), transparent 46%),
+    radial-gradient(ellipse at 86% 82%, rgba(78,17,24,.62), transparent 48%),
+    linear-gradient(145deg, #18080b, #090708 56%, #1b090b);
+  font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.background-art {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(660px, 100%);
+  margin: auto;
+  padding: 28px;
+  border: 1px solid rgba(221,130,77,.78);
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(48,10,14,.94), rgba(24,7,10,.92) 70%);
+  box-shadow: inset 0 1px 0 rgba(255,220,168,.08), 0 18px 48px rgba(0,0,0,.4);
+  backdrop-filter: blur(7px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.brand-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d5a85e;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #9f3938, #64272a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 8px rgba(0,0,0,.24);
+}
+
+.brand-icon svg { width: 48px; height: 48px; }
+
+h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.card {
+  padding: 22px 24px;
+  border: 1px solid rgba(222,91,67,.85);
+  border-radius: 17px;
+  background: linear-gradient(125deg, rgba(77,12,19,.97), rgba(32,7,11,.96));
+  box-shadow: inset 4px 0 0 #f2bf6e, 0 12px 32px rgba(0,0,0,.28);
+}
+
+a.bm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 19px;
+  border: 1px solid #ec6860;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #d32939, #9b1227);
+  color: #fff7ed;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: grab;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 4px 14px rgba(0,0,0,.25);
+  transition: filter .16s ease, transform .16s ease;
+}
+
+a.bm:hover { filter: brightness(1.15); transform: translateY(-1px); }
+a.bm:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 3px; }
+
+.steps {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(221,130,77,.2);
+  counter-increment: step;
+}
+
+.steps li:last-child { border-bottom: 0; }
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(245,199,121,.7);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+code {
+  padding: 2px 6px;
+  border: 1px solid rgba(221,130,77,.24);
+  border-radius: 6px;
+  background: rgba(15,8,9,.72);
+  color: #f6d68d;
+  font-size: .9em;
+}
+
+.dim {
+  margin: 19px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  body { padding: 20px 12px; }
+  .container { padding: 19px 16px; border-radius: 16px; }
+  .card { padding: 18px 16px; }
+  .steps li { gap: 9px; }
+}
 </style></head><body>
-<h1>Ch3ckmatr</h1>
-<p><a class="bm" id="bm" href="#">Ch3ckmatr</a></p>
-<ol>
-<li>Show your bookmarks bar (<code>Ctrl+Shift+B</code>) and <b>drag the green button onto it</b>.</li>
-<li>Open a chess.com analysis board, puzzle, bot game or finished game and click the bookmark.</li>
-<li>A floating panel shows the evaluation and best move, and an arrow is drawn on the board. Drag the panel by its title bar.</li>
-<li><code>Ctrl+E</code> hides or shows the panel and arrow.</li>
-<li>Click the bookmark again to switch it off.</li>
-</ol>
-<p class="dim">Only for analysis and bot games. When using this bookmarklet in any way, you accept it is NOT my fault you get banned for using this bookmarklet!</p>
+<svg class="background-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="curtain" x2=".95" y2="1">
+      <stop stop-color="#811322" stop-opacity=".94"/>
+      <stop offset=".48" stop-color="#4c0d18" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#1b090d" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="stars" width="118" height="103" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="18" r="1.5" fill="#ffdca2" opacity=".8"/>
+      <circle cx="68" cy="47" r="1" fill="#ffe9c7" opacity=".58"/>
+      <circle cx="102" cy="81" r="1.4" fill="#ffb57d" opacity=".55"/>
+      <circle cx="37" cy="89" r=".8" fill="#fff3dd" opacity=".6"/>
+    </pattern>
+    <g id="snowflake" fill="none" stroke="#e7f2ff" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-31V31M0 0 27-16M0 0 27 16M0 0-27 16M0 0-27-16" stroke-width="2.5"/>
+      <path d="M0-17l-7-8m7 8 7-8m-7 42-7 8m7-8 7 8M15-9l8 0m-8 0 4-8M15 9l8 0m-8 0 4 8M-15 9l-8 0m8 0-4 8M-15-9l-8 0m8 0-4-8" stroke-width="2.2"/>
+      <path d="m0-5 4 2v5l-4 3-4-3v-5z" fill="#e7f2ff" fill-opacity=".72" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#stars)"/>
+  <path d="M0 0h520C423 65 329 113 228 140 134 165 51 215 0 294Z" fill="url(#curtain)"/>
+  <path d="M0 226C117 140 245 133 424 5" fill="none" stroke="#d63843" stroke-width="3" opacity=".8"/>
+  <path d="M0 255C124 168 260 155 457 0" fill="none" stroke="#f1b85d" stroke-width="1.4" opacity=".74"/>
+  <path d="M0 280C118 201 238 192 357 116" fill="none" stroke="#6b1521" stroke-width="14" opacity=".38"/>
+  <path d="M1600 0h-222c67 72 135 111 222 137Z" fill="#340c12" opacity=".48"/>
+  <g opacity=".72">
+    <use href="#snowflake" transform="translate(360 220) scale(1.05)"/>
+    <use href="#snowflake" transform="translate(1280 142) scale(.8)"/>
+    <use href="#snowflake" transform="translate(1410 362) scale(.64)"/>
+    <use href="#snowflake" transform="translate(190 340) scale(.72)"/>
+    <use href="#snowflake" transform="translate(1040 270) scale(.46)" opacity=".55"/>
+    <use href="#snowflake" transform="translate(735 112) scale(.38)" opacity=".5"/>
+  </g>
+</svg>
+<main class="container">
+  <header class="brand">
+    <span class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 12.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm-3.1 1.4c-.5 2.4.2 4.7 1.7 6.3l-5 5.4h12.8l-5-5.4c1.5-1.6 2.2-3.9 1.7-6.3h-6.2Zm-5.4 12.8h17v2H7.5v-2Z" fill="#f2eee3"/>
+        <path d="M11.5 9.2c.2-3.5 3.4-6.1 7.7-6.2l2.2 5.5-9.5 2.2-.4-1.5Z" fill="#c84743"/>
+        <circle cx="21.4" cy="3.2" r="2" fill="#fff4e8"/>
+        <path d="M11.7 9.6 21 7.4" fill="none" stroke="#f4d18c" stroke-linecap="round" stroke-width=".8"/>
+      </svg>
+    </span>
+    <h1>Ch3ckmatr Mod</h1>
+  </header>
+  <section class="card">
+    <p><a class="bm" id="bm" href="#">Ch3ckmatr Mod</a></p>
+    <ol class="steps">
+      <li><span>Show your bookmarks bar (<code>Ctrl+Shift+B</code>) and <b>drag the red button onto it</b>.</span></li>
+      <li><span>Open a chess.com analysis board, puzzle, bot game or finished game and click the bookmark.</span></li>
+      <li><span>A floating panel shows the evaluation and best move, and an arrow is drawn on the board. Drag the panel by its title bar.</span></li>
+      <li><span><code>Ctrl+E</code> hides or shows the panel and arrow.</span></li>
+      <li><span>Click the bookmark again to switch it off.</span></li>
+    </ol>
+  </section>
+  <p class="dim">Only for analysis and bot games. When using this bookmarklet in any way, you accept it is NOT my fault you get banned for using this bookmarklet!</p>
+</main>
 <script>
 function bookmarklet(HELPER) {
   "use strict";
