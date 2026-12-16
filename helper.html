@@ -1,87 +1,162 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Ch3ckmatr Mod</title>
+<html lang="en"><head>
+ <link rel="shortcut icon" type="image/x-icon" href="ch3ckmatr.png">
+<meta charset="utf-8"><title>Ch3ckmatr Mod · Bookmarklet</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{color-scheme:dark}
-  body{margin:0;padding:14px;background:#262421;color:#e8e6e3;font:14px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  h1{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
-  .dim{color:#9a9794}.row{display:flex;justify-content:space-between;gap:8px;margin:8px 0}
-  #eval{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:90px}
-  .evalrow{display:flex;align-items:center;gap:12px}
-  .bar{flex:1;height:14px;background:#1a1a1a;border-radius:7px;overflow:hidden;border:1px solid #3d3a37}
-  #fill{height:100%;width:50%;background:#f2f2f2;transition:width .25s}
-  #best{font-weight:700;color:#7fc46a}
-  #pv{color:#bdbab6;word-break:break-word;min-height:2.8em}
-  input[type=range]{width:100%;accent-color:#7fa650}
-  select,button{background:#3a3733;color:#e8e6e3;border:1px solid #4d4944;border-radius:5px;padding:4px 8px;font:inherit;cursor:pointer}
-  #status{margin-top:10px}
-</style>
-<style>
-* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --gold: #f5c779;
+  --text: #fff3e7;
+  --muted: #c8b7ae;
+}
 
-html, body { width: 100%; min-height: 100%; margin: 0; }
+* { box-sizing: border-box; }
 
 body {
   min-height: 100vh;
-  overflow-x: hidden;
-  color: #fff3e7;
+  margin: 0;
+  padding: 38px 16px;
+  color: var(--text);
   background:
     radial-gradient(ellipse at 12% 28%, rgba(119,18,33,.78), transparent 46%),
     radial-gradient(ellipse at 86% 82%, rgba(78,17,24,.62), transparent 48%),
     linear-gradient(145deg, #18080b, #090708 56%, #1b090b);
-  font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-.background-art { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.stage { position: relative; z-index: 1; display: flex; justify-content: center; min-height: 100vh; padding: 18px 14px 24px; }
-.app { width: min(710px, 100%); margin: auto; }
-.brand-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.brand-mark { display: flex; align-items: center; gap: 12px; }
-.brand-icon { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border: 1px solid #d5a85e; border-radius: 13px; background: linear-gradient(145deg, #9f3938, #64272a); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 8px rgba(0,0,0,.24); }
-.brand-icon svg { width: 44px; height: 44px; }
-.brand-name { display: block; margin: 0; color: #fff3e7; font-size: clamp(20px, 3vw, 29px); font-weight: 800; letter-spacing: -.5px; }
-#link { flex: 0 0 auto; padding: 6px 12px; border: 1px solid rgba(232,71,66,.9); border-radius: 999px; background: rgba(58,9,15,.84); color: #f4d2c2; font-size: 11px; font-weight: 650; }
-#link.connected { color: #f5c779; }
-.card { margin-bottom: 14px; padding: 18px 21px; border: 1px solid rgba(221,130,77,.78); border-radius: 17px; background: linear-gradient(120deg, rgba(48,10,14,.96), rgba(24,7,10,.94) 70%); box-shadow: inset 0 1px 0 rgba(255,220,168,.08), 0 12px 32px rgba(0,0,0,.3); backdrop-filter: blur(7px); }
-.best-card { border-color: rgba(222,91,67,.9); background: linear-gradient(125deg, rgba(77,12,19,.97), rgba(32,7,11,.96)); box-shadow: inset 4px 0 0 #f2bf6e, 0 12px 32px rgba(0,0,0,.32); }
-.card-heading, .best-heading, .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.card-heading, .best-heading { margin-bottom: 12px; }
-.label { color: #f5c779; font-size: 11px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
-.eval-row { display: flex; align-items: center; gap: 18px; }
-#eval { min-width: 62px; color: #fff6ed; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.eval-bar { height: 16px; flex: 1; overflow: hidden; border: 1px solid rgba(235,196,159,.4); border-radius: 999px; background: rgba(48,30,27,.88); }
-#fill { width: 50%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #bc122d, #e74e4a 65%, #ffd27b); transition: width .3s ease; }
-#best { min-height: 34px; margin-bottom: 12px; color: #ffe3a2; font-size: 18px; font-weight: 800; line-height: 1.55; letter-spacing: .3px; white-space: pre-line; }
-#pv { min-height: 2.2em; color: #d3bdb3; font-size: 11px; line-height: 1.65; white-space: pre-line; word-break: break-word; }
-.row { margin: 8px 0; }
-#dl { color: #f05454; font-size: 15px; font-variant-numeric: tabular-nums; }
-input[type="range"] { display: block; width: 100%; margin: 10px 0 15px; accent-color: #dd3341; cursor: pointer; }
-.controls { display: flex; gap: 10px; }
-select, button { min-height: 42px; padding: 8px 12px; border: 1px solid rgba(192,106,77,.58); border-radius: 10px; color: #fff3e7; font: inherit; }
-select { min-width: 0; flex: 1; background: rgba(45,18,17,.96); }
-button { flex: 0 0 auto; border-color: #ec6860; background: linear-gradient(135deg, #d32939, #9b1227); color: #fff7ed; font-weight: 750; cursor: pointer; }
-button:hover { filter: brightness(1.15); }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 3px; }
-#status { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #c8b7ae; font-size: 11px; }
-.status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #e4a85f; box-shadow: 0 0 9px rgba(255,190,100,.45); }
-@media (max-width: 560px) {
-  .stage { padding: 14px 11px 20px; }
-  .brand-header { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .brand-icon { width: 46px; height: 46px; }
-  .brand-icon svg { width: 39px; height: 39px; }
-  .card { padding: 15px 14px; border-radius: 15px; }
-  .eval-row { gap: 10px; }
-  #eval { min-width: 48px; font-size: 23px; }
-  select, button { min-height: 40px; padding: 7px 9px; font-size: 12px; }
+.background-art {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-@media (max-width: 360px) {
-  .label { font-size: 10px; }
-  .controls { flex-direction: column; }
-  button { width: 100%; }
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(660px, 100%);
+  margin: auto;
+  padding: 28px;
+  border: 1px solid rgba(221,130,77,.78);
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(48,10,14,.94), rgba(24,7,10,.92) 70%);
+  box-shadow: inset 0 1px 0 rgba(255,220,168,.08), 0 18px 48px rgba(0,0,0,.4);
+  backdrop-filter: blur(7px);
 }
-</style>
-</head>
-<body>
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.brand-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d5a85e;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #9f3938, #64272a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 8px rgba(0,0,0,.24);
+}
+
+.brand-icon svg { width: 48px; height: 48px; }
+
+h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.card {
+  padding: 22px 24px;
+  border: 1px solid rgba(222,91,67,.85);
+  border-radius: 17px;
+  background: linear-gradient(125deg, rgba(77,12,19,.97), rgba(32,7,11,.96));
+  box-shadow: inset 4px 0 0 #f2bf6e, 0 12px 32px rgba(0,0,0,.28);
+}
+
+a.bm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 19px;
+  border: 1px solid #ec6860;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #d32939, #9b1227);
+  color: #fff7ed;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: grab;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 4px 14px rgba(0,0,0,.25);
+  transition: filter .16s ease, transform .16s ease;
+}
+
+a.bm:hover { filter: brightness(1.15); transform: translateY(-1px); }
+a.bm:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 3px; }
+
+.steps {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(221,130,77,.2);
+  counter-increment: step;
+}
+
+.steps li:last-child { border-bottom: 0; }
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(245,199,121,.7);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+code {
+  padding: 2px 6px;
+  border: 1px solid rgba(221,130,77,.24);
+  border-radius: 6px;
+  background: rgba(15,8,9,.72);
+  color: #f6d68d;
+  font-size: .9em;
+}
+
+.dim {
+  margin: 19px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  body { padding: 20px 12px; }
+  .container { padding: 19px 16px; border-radius: 16px; }
+  .card { padding: 18px 16px; }
+  .steps li { gap: 9px; }
+}
+</style></head><body>
 <svg class="background-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="curtain" x2=".95" y2="1">
@@ -89,10 +164,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <stop offset=".48" stop-color="#4c0d18" stop-opacity=".76"/>
       <stop offset="1" stop-color="#1b090d" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="glow">
-      <stop stop-color="#f8b86d" stop-opacity=".8"/>
-      <stop offset="1" stop-color="#e26442" stop-opacity="0"/>
-    </radialGradient>
     <pattern id="stars" width="118" height="103" patternUnits="userSpaceOnUse">
       <circle cx="13" cy="18" r="1.5" fill="#ffdca2" opacity=".8"/>
       <circle cx="68" cy="47" r="1" fill="#ffe9c7" opacity=".58"/>
@@ -119,176 +190,292 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <use href="#snowflake" transform="translate(1040 270) scale(.46)" opacity=".55"/>
     <use href="#snowflake" transform="translate(735 112) scale(.38)" opacity=".5"/>
   </g>
-  <g>
-    <circle cx="126" cy="510" r="20" fill="url(#glow)" opacity=".34"/>
-    <circle cx="1482" cy="239" r="24" fill="url(#glow)" opacity=".3"/>
-    <circle cx="1180" cy="520" r="16" fill="url(#glow)" opacity=".26"/>
-    <circle cx="475" cy="590" r="13" fill="url(#glow)" opacity=".22"/>
-    <circle cx="970" cy="400" r="10" fill="url(#glow)" opacity=".2"/>
-  </g>
 </svg>
-<main class="stage">
-  <div class="app">
-    <header class="brand-header">
-      <div class="brand-mark">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16 12.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm-3.1 1.4c-.5 2.4.2 4.7 1.7 6.3l-5 5.4h12.8l-5-5.4c1.5-1.6 2.2-3.9 1.7-6.3h-6.2Zm-5.4 12.8h17v2H7.5v-2Z" fill="#f2eee3"/>
-            <path d="M11.5 9.2c.2-3.5 3.4-6.1 7.7-6.2l2.2 5.5-9.5 2.2-.4-1.5Z" fill="#c84743"/>
-            <circle cx="21.4" cy="3.2" r="2" fill="#fff4e8"/>
-            <path d="M11.7 9.6 21 7.4" fill="none" stroke="#f4d18c" stroke-linecap="round" stroke-width=".8"/>
-          </svg>
-        </span>
-        <h1 class="brand-name">Ch3ckmatr Mod</h1>
-      </div>
-      <span class="dim" id="link">waiting for chess.com…</span>
-    </header>
-
-    <section class="card" aria-label="Position evaluation">
-      <div class="card-heading">
-        <span class="label">Position evaluation</span>
-        <span class="label">Stockfish 19</span>
-      </div>
-      <div class="eval-row">
-        <div id="eval">–</div>
-        <div class="eval-bar"><div id="fill"></div></div>
-      </div>
-    </section>
-
-    <section class="card best-card" aria-label="Top three moves">
-      <div class="best-heading">
-        <span class="label">Top 3 moves</span>
-        <span class="label">Ranked candidates</span>
-      </div>
-      <div id="best">–</div>
-      <div class="label">Principal variation</div>
-      <div id="pv"></div>
-    </section>
-
-    <section class="card" aria-label="Analysis controls">
-      <div class="row">
-        <span class="label">Search depth</span>
-        <b id="dl">16</b>
-      </div>
-      <input id="depth" type="range" min="1" max="30" value="16">
-      <div class="controls">
-        <select id="side">
-          <option value="auto">Side to move: auto</option>
-          <option value="w">White to move</option>
-          <option value="b">Black to move</option>
-        </select>
-        <button id="again" type="button">↻ Analyze</button>
-      </div>
-      <div id="status" class="dim"><span class="status-dot" aria-hidden="true"></span>Starting engine…</div>
-    </section>
-  </div>
+<main class="container">
+  <header class="brand">
+    <span class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 12.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm-3.1 1.4c-.5 2.4.2 4.7 1.7 6.3l-5 5.4h12.8l-5-5.4c1.5-1.6 2.2-3.9 1.7-6.3h-6.2Zm-5.4 12.8h17v2H7.5v-2Z" fill="#f2eee3"/>
+        <path d="M11.5 9.2c.2-3.5 3.4-6.1 7.7-6.2l2.2 5.5-9.5 2.2-.4-1.5Z" fill="#c84743"/>
+        <circle cx="21.4" cy="3.2" r="2" fill="#fff4e8"/>
+        <path d="M11.7 9.6 21 7.4" fill="none" stroke="#f4d18c" stroke-linecap="round" stroke-width=".8"/>
+      </svg>
+    </span>
+    <h1>Ch3ckmatr Mod</h1>
+  </header>
+  <section class="card">
+    <p><a class="bm" id="bm" href="#">Ch3ckmatr Mod</a></p>
+    <ol class="steps">
+      <li><span>Show your bookmarks bar (<code>Ctrl+Shift+B</code>), then <b>drag the red button onto the bookmarks bar</b>.</span></li>
+      <li><span>Open a Chess.com analysis board, puzzle, bot game, or completed game, then click the bookmark.</span></li>
+      <li><span>A floating panel shows the evaluation and top three moves. Green marks the best move, yellow the second-best, and red the third-best. Drag the panel by its title bar.</span></li>
+      <li><span>Press <code>Ctrl+E</code> to show or hide the panel and arrows.</span></li>
+      <li><span>Click the bookmark again to disable it.</span></li>
+    </ol>
+  </section>
+  <p class="dim">Only for analysis and bot games. When using this bookmarklet in any way, you accept it is NOT my fault you get banned for using this bookmarklet!</p>
 </main>
 <script>
-"use strict";
-var $ = function (id) { return document.getElementById(id); };
-var worker, ready = false, queue = [], pending = [], active = null, last = null;
-var depth = 16, side = "auto", replyOrigin = null;
-var iterationDepth = 0, variations = {};
-var opener_ = window.opener || (window.parent !== window ? window.parent : null);
-try { depth = +localStorage.getItem("sfxDepth") || 16; } catch (e) {}
-$("depth").value = depth; $("dl").textContent = depth;
+function bookmarklet(HELPER) {
+  "use strict";
+  var W = window;
+  if (W.__sfxBM) { W.__sfxBM.stop(); return; }
 
-function post(c) { if (ready) worker.postMessage(c); else queue.push(c); }
+  var ORIGIN = new URL(HELPER).origin;
+  var panel = null, frame = null, pop = null, hidden = false;
+  var START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  // best -> second -> third : green, yellow, red  [fill, stroke, size]
+  var RANKS = [
+    ["#7fc46a", "#2d5a1e", 1],
+    ["#ffd84a", "#8a6d00", 0.8],
+    ["#ff5c5c", "#8f1f1f", 0.65]
+  ];
+  var boardEl = null, svg = null, polys = null;
+  var candidate = null, analyzed = null, prevGrid = null, lost = {}, current = null, timer = null;
 
-function parseInfo(line) {
-  if (line.indexOf("info ") !== 0 || line.indexOf(" pv ") < 0) return null;
-  var d = / depth (\d+)/.exec(line), m = / multipv (\d+)/.exec(line), s = / score (cp|mate) (-?\d+)/.exec(line);
-  if (!d || !s || / (lowerbound|upperbound)/.test(line)) return null;
-  return { depth: +d[1], multipv: m ? +m[1] : 1, type: s[1], value: +s[2], pv: line.split(" pv ")[1].trim().split(/\s+/) };
-}
-function fmt(sc) {
-  if (sc.mate !== undefined) return sc.mate === 0 ? "0-1" : (sc.mate < 0 ? "-" : "") + "M" + Math.abs(sc.mate);
-  var v = sc.cp / 100, s = Math.abs(v).toFixed(1);
-  return s === "0.0" ? "0.0" : (v < 0 ? "-" : "") + s;
-}
-function winPct(sc) {
-  if (sc.mate !== undefined) return sc.mate > 0 ? 100 : 0;
-  var cp = Math.max(-1500, Math.min(1500, sc.cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
-}
-function reply(m) { if (opener_ && replyOrigin) try { opener_.postMessage(m, replyOrigin); } catch (e) {} }
+  /* ---------- helper window: floating panel (popup as fallback) ---------- */
+  function target() { return frame ? frame.contentWindow : pop; }
 
-function startEngine() {
-  worker = new Worker("engine/stockfish-19-lite-single.js");
-  worker.onmessage = function (ev) { onLine(String(ev.data)); };
-  worker.onerror = function (ev) { $("status").textContent = "Engine error: " + (ev.message || "could not start"); };
-  worker.postMessage("uci");
-}
-function onLine(line) {
-  if (line === "uciok") {
-    ready = true; worker.postMessage("setoption name Hash value 32"); worker.postMessage("setoption name MultiPV value 3"); worker.postMessage("isready");
-    queue.splice(0).forEach(function (c) { worker.postMessage(c); });
-    $("status").textContent = "Engine ready"; return;
+  function openPopup() {
+    pop = W.open(HELPER, "sfxhelper", "width=340,height=500");
+    if (!pop) alert("Popup blocked. Allow popups for this site, then click the bookmark again.");
+    return !!pop;
   }
-  if (line.indexOf("bestmove") === 0) {
-    var id = pending.shift();
-    if (!active || active.id !== id) return;
-    var mv = line.split(/\s+/)[1];
-    if (!mv || mv === "(none)") { $("best").textContent = "–"; $("pv").textContent = ""; $("status").textContent = "No legal moves (game over)"; reply({ type: "sfx-moves", key: active.key, moves: [] }); return; }
-    if (!variations[1]) variations[1] = { uci: mv, pv: [mv] };
-    else variations[1].uci = mv;
-    var finalMoves = [1, 2, 3].map(function (rank) { return variations[rank]; }).filter(Boolean);
-    $("best").textContent = finalMoves.map(function (move, i) { return (i + 1) + ". " + move.uci; }).join("\n");
-    $("status").textContent = "Done · depth " + (last ? last.depth : depth);
-    reply({ type: "sfx-moves", key: active.key, moves: finalMoves.map(function (move) { return move.uci; }), done: true });
-    return;
+
+  function buildPanel() {
+    panel = document.createElement("div");
+    panel.style.cssText = "position:fixed;top:16px;right:16px;width:340px;height:524px;z-index:2147483647;" +
+      "background:#262421;border:1px solid #4d4944;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.55);overflow:hidden;";
+    var bar = document.createElement("div");
+    bar.textContent = "Ch3ckmatr \u00b7 Ctrl+E hide";
+    bar.style.cssText = "height:24px;line-height:24px;padding:0 10px;background:#1f1d1b;color:#9a9794;" +
+      "font:12px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:move;user-select:none;touch-action:none;";
+    frame = document.createElement("iframe");
+    frame.src = HELPER;
+    frame.style.cssText = "display:block;border:0;width:100%;height:500px;background:#262421;";
+    panel.appendChild(bar); panel.appendChild(frame);
+    document.documentElement.appendChild(panel);
+
+    var drag = null;
+    bar.addEventListener("pointerdown", function (e) {
+      var r = panel.getBoundingClientRect();
+      drag = { x: e.clientX - r.left, y: e.clientY - r.top };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var x = Math.max(0, Math.min(W.innerWidth - 60, e.clientX - drag.x));
+      var y = Math.max(0, Math.min(W.innerHeight - 30, e.clientY - drag.y));
+      panel.style.left = x + "px"; panel.style.top = y + "px"; panel.style.right = "auto";
+    });
+    bar.addEventListener("pointerup", function () { drag = null; });
   }
-  if (!active || pending.length > 1) return;
-  var info = parseInfo(line); if (!info) return;
-  if (info.depth < iterationDepth || info.multipv < 1 || info.multipv > 3) return;
-  if (info.depth > iterationDepth) { iterationDepth = info.depth; variations = {}; }
-  var sign = active.turn === "w" ? 1 : -1;
-  var sc = info.type === "mate" ? { mate: info.value * sign } : { cp: info.value * sign };
-  variations[info.multipv] = { uci: info.pv[0], pv: info.pv.slice(0, 8) };
-  if (info.multipv === 1) {
-    last = { depth: info.depth };
-    $("eval").textContent = fmt(sc); $("fill").style.width = winPct(sc).toFixed(1) + "%";
+
+  function fallbackToPopup() {
+    if (!frame) return;
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = frame = null;
+    openPopup();
   }
-  var shownMoves = [1, 2, 3].map(function (rank) { return variations[rank]; }).filter(Boolean);
-  $("best").textContent = shownMoves.map(function (move, i) { return (i + 1) + ". " + move.uci; }).join("\n");
-  $("pv").textContent = shownMoves.map(function (move, i) { return (i + 1) + ". " + move.pv.join(" "); }).join("\n");
-  $("status").textContent = "Depth " + info.depth + " / " + depth + " …";
-  reply({ type: "sfx-moves", key: active.key, moves: shownMoves.map(function (move) { return move.uci; }), depth: info.depth });
+
+  // chess.com's CSP may refuse the frame -> use the popup instead
+  function onCsp(e) {
+    if (frame && String(e.blockedURI || "").indexOf(ORIGIN) === 0) fallbackToPopup();
+  }
+  document.addEventListener("securitypolicyviolation", onCsp);
+
+  buildPanel();
+
+  /* ---------- show / hide (Ctrl+E) ---------- */
+  function applyHidden() {
+    if (panel) panel.style.display = hidden ? "none" : "block";
+    if (svg) svg.style.display = hidden ? "none" : "";
+  }
+  function toggleHidden() { hidden = !hidden; applyHidden(); }
+  function onKey(e) {
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
+      e.preventDefault(); e.stopPropagation(); toggleHidden();
+    }
+  }
+  W.addEventListener("keydown", onKey, true);
+
+  /* ---------- board reading ---------- */
+  function idx(f, r) { return r * 8 + f; }
+  function sqName(i) { return "abcdefgh"[i % 8] + ((i >> 3) + 1); }
+  function sqIndex(n) { return idx(n.charCodeAt(0) - 97, n.charCodeAt(1) - 49); }
+  function colorOf(p) { return p === p.toUpperCase() ? "w" : "b"; }
+  function emptyGrid() { var g = []; for (var i = 0; i < 64; i++) g.push(""); return g; }
+
+  function parsePiece(cls) {
+    var letter = null, file = -1, rank = -1, m;
+    for (var i = 0; i < cls.length; i++) {
+      if ((m = /^([wb])([pnbrqk])$/.exec(cls[i]))) letter = m[1] === "w" ? m[2].toUpperCase() : m[2];
+      else if ((m = /^square-(\d)(\d)$/.exec(cls[i]))) { file = +m[1] - 1; rank = +m[2] - 1; }
+    }
+    if (!letter || file < 0 || file > 7 || rank < 0 || rank > 7) return null;
+    return { letter: letter, index: idx(file, rank) };
+  }
+  function squareOf(cls) {
+    for (var i = 0; i < cls.length; i++) { var m = /^square-(\d)(\d)$/.exec(cls[i]); if (m) return idx(+m[1] - 1, +m[2] - 1); }
+    return -1;
+  }
+  function placement(g) {
+    var rows = [];
+    for (var r = 7; r >= 0; r--) {
+      var row = "", e = 0;
+      for (var f = 0; f < 8; f++) { var p = g[idx(f, r)]; if (!p) { e++; continue; } if (e) { row += e; e = 0; } row += p; }
+      if (e) row += e;
+      rows.push(row);
+    }
+    return rows.join("/");
+  }
+  function validKings(g) {
+    var w = 0, b = 0;
+    for (var i = 0; i < 64; i++) { if (g[i] === "K") w++; else if (g[i] === "k") b++; }
+    return w === 1 && b === 1;
+  }
+  function diff(a, b) { var o = []; for (var i = 0; i < 64; i++) if (a[i] !== b[i]) o.push(i); return o; }
+  function moverFromDiff(prev, cur) {
+    var ch = diff(prev, cur); if (!ch.length || ch.length > 4) return null;
+    var c = null;
+    for (var i = 0; i < ch.length; i++) { var p = cur[ch[i]]; if (!p) continue; var k = colorOf(p); if (c && c !== k) return null; c = k; }
+    return c;
+  }
+  function lastMove(g, hs) {
+    var seen = {}, u = [];
+    hs.forEach(function (h) { if (h >= 0 && !seen[h]) { seen[h] = 1; u.push(h); } });
+    if (u.length !== 2) return null;
+    var occ = u.filter(function (s) { return g[s]; });
+    if (occ.length !== 1) return null;
+    var to = occ[0], from = u[0] === to ? u[1] : u[0];
+    return { from: from, to: to, mover: colorOf(g[to]) };
+  }
+  function epSquare(g, mv) {
+    if (!mv) return "-";
+    var p = g[mv.to];
+    if ((p !== "P" && p !== "p") || mv.from % 8 !== mv.to % 8 || Math.abs((mv.to >> 3) - (mv.from >> 3)) !== 2) return "-";
+    return sqName((mv.to + mv.from) / 2);
+  }
+  function castling(g) {
+    var cur = { K: g[4] === "K" && g[7] === "R", Q: g[4] === "K" && g[0] === "R", k: g[60] === "k" && g[63] === "r", q: g[60] === "k" && g[56] === "r" }, s = "";
+    ["K", "Q", "k", "q"].forEach(function (k) { if (!cur[k]) lost[k] = true; if (!lost[k]) s += k; });
+    return s || "-";
+  }
+  function findBoard() {
+    var list = document.querySelectorAll("wc-chess-board, chess-board"), best = null, area = 0;
+    for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(), a = r.width * r.height; if (a > area) { area = a; best = list[i]; } }
+    return best;
+  }
+  function readBoard(b) {
+    var g = emptyGrid(), ps = b.querySelectorAll(".piece"), n = 0;
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].closest(".promotion-window")) continue;
+      var p = parsePiece([].slice.call(ps[i].classList));
+      if (p) { g[p.index] = p.letter; n++; }
+    }
+    if (!n || !validKings(g)) return null;
+    return { grid: g, flipped: b.classList.contains("flipped") };
+  }
+  function highlights(b) {
+    return [].map.call(b.querySelectorAll(".highlight"), function (h) { return squareOf([].slice.call(h.classList)); });
+  }
+
+  /* ---------- arrows (best = green, 2nd = yellow, 3rd = red) ---------- */
+  function center(i, flipped) { var f = i % 8, r = i >> 3; return [(flipped ? 7 - f : f) * 100 + 50, (flipped ? r : 7 - r) * 100 + 50]; }
+  function arrow(x1, y1, x2, y2, k) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy); if (len < 1) return "";
+    var ux = dx / len, uy = dy / len, px = -uy, py = ux, w = 11 * k, hw = 30 * k, hl = 40, t = 8;
+    var sx = x1 + ux * t, sy = y1 + uy * t, bx = x2 - ux * hl, by = y2 - uy * hl;
+    function p(x, y) { return x.toFixed(1) + "," + y.toFixed(1); }
+    return [p(sx + px * w, sy + py * w), p(bx + px * w, by + py * w), p(bx + px * hw, by + py * hw), p(x2, y2),
+            p(bx - px * hw, by - py * hw), p(bx - px * w, by - py * w), p(sx - px * w, sy - py * w)].join(" ");
+  }
+  function ensureOverlay() {
+    if (!boardEl) return false;
+    if (svg && svg.parentNode === boardEl) return true;
+    var NS = "http://www.w3.org/2000/svg";
+    svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 800 800");
+    svg.setAttribute("style", "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:150");
+    polys = [];
+    // add red first and green last so the best move sits on top
+    for (var i = RANKS.length - 1; i >= 0; i--) {
+      var p = document.createElementNS(NS, "polygon");
+      p.setAttribute("fill", RANKS[i][0]); p.setAttribute("fill-opacity", "0.85");
+      p.setAttribute("stroke", RANKS[i][1]); p.setAttribute("stroke-opacity", "0.6"); p.setAttribute("stroke-width", "2");
+      svg.appendChild(p);
+      polys[i] = p;
+    }
+    boardEl.appendChild(svg);
+    applyHidden();
+    return true;
+  }
+  function drawMoves(moves) {
+    if (!current || !ensureOverlay()) return;
+    for (var i = 0; i < RANKS.length; i++) {
+      var uci = moves[i];
+      if (!uci || uci.length < 4) { polys[i].setAttribute("points", ""); continue; }
+      var a = center(sqIndex(uci.substr(0, 2)), current.flipped), b = center(sqIndex(uci.substr(2, 2)), current.flipped);
+      polys[i].setAttribute("points", arrow(a[0], a[1], b[0], b[1], RANKS[i][2]));
+    }
+  }
+  function clearArrow() { if (polys) for (var i = 0; i < polys.length; i++) polys[i].setAttribute("points", ""); }
+
+  /* ---------- talking to the helper ---------- */
+  function send(msg) { try { target().postMessage(msg, ORIGIN); } catch (e) {} }
+  function onMessage(ev) {
+    var t = target();
+    if (!t || ev.source !== t || ev.origin !== ORIGIN || !ev.data) return;
+    var m = ev.data;
+    if (m.type === "sfx-ready") { if (current) send(current.msg); }
+    else if (m.type === "sfx-toggle") toggleHidden();
+    else if (m.type === "sfx-move" && current && m.key === current.key) {
+      if (Array.isArray(m.moves) && m.moves.length) drawMoves(m.moves.slice(0, 3).map(String)); else clearArrow();
+    }
+  }
+  W.addEventListener("message", onMessage);
+
+  /* ---------- main loop ---------- */
+  function handle(read, board) {
+    var g = read.grid, isStart = placement(g) === START;
+    var mv = lastMove(g, highlights(board)), mover = mv ? mv.mover : null, ep = epSquare(g, mv);
+    var jumped = !prevGrid || diff(prevGrid, g).length > 4;
+    if (!mover && prevGrid && !jumped) mover = moverFromDiff(prevGrid, g);
+    if (isStart || jumped) lost = {};
+    var cast = castling(g), turn = mover ? (mover === "w" ? "b" : "w") : "w";
+    prevGrid = g;
+    var msg = { type: "sfx-position", placement: placement(g), turn: turn, castling: cast, ep: ep, flipped: read.flipped };
+    msg.key = [msg.placement, turn, cast, ep].join(" ");
+    current = { key: msg.key, msg: msg, flipped: read.flipped };
+    send(msg);
+  }
+  function tick() {
+    if (pop && pop.closed) { stop(); return; }
+    var b = findBoard();
+    if (!b) { if (boardEl) { boardEl = svg = polys = null; prevGrid = candidate = analyzed = current = null; } return; }
+    if (b !== boardEl) { boardEl = b; svg = polys = null; prevGrid = candidate = analyzed = null; lost = {}; }
+    var read = readBoard(b); if (!read) return;
+    var place = placement(read.grid);
+    if (current && current.flipped !== read.flipped) { current.flipped = read.flipped; current.msg.flipped = read.flipped; send(current.msg); }
+    if (place !== candidate) { candidate = place; return; }
+    if (place === analyzed) return;
+    analyzed = place; clearArrow(); handle(read, b);
+  }
+  function stop() {
+    clearInterval(timer);
+    W.removeEventListener("message", onMessage);
+    W.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("securitypolicyviolation", onCsp);
+    if (svg && svg.parentNode) svg.parentNode.removeChild(svg);
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    try { if (pop) pop.close(); } catch (e) {}
+    delete W.__sfxBM;
+  }
+  W.__sfxBM = { stop: stop };
+  timer = setInterval(tick, 150);
 }
 
-var position = null;
-function analyze() {
-  if (!position) return;
-  var turn = side === "auto" ? position.turn : side, ep = side === "auto" ? position.ep : "-";
-  var fen = position.placement + " " + turn + " " + position.castling + " " + ep + " 0 1";
-  if (pending.length) post("stop");
-  active = { id: Date.now() + Math.random(), key: position.key, turn: turn };
-  pending.push(active.id); last = null; iterationDepth = 0; variations = {};
-  $("eval").textContent = "…"; $("best").textContent = "…"; $("pv").textContent = ""; $("status").textContent = "Thinking…";
-  post("position fen " + fen); post("go depth " + depth);
-}
-
-window.addEventListener("message", function (ev) {
-  if (ev.source !== opener_ || !ev.data || ev.data.type !== "sfx-position") return;
-  replyOrigin = ev.origin;
-  var m = ev.data;
-  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^([KQkq]+|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
-  position = m; $("link").textContent = "connected";
-  analyze();
-});
-$("depth").oninput = function () { $("dl").textContent = this.value; };
-$("depth").onchange = function () { depth = +this.value; try { localStorage.setItem("sfxDepth", depth); } catch (e) {} analyze(); };
-$("side").onchange = function () { side = this.value; analyze(); };
-$("again").onclick = analyze;
-
-document.addEventListener("keydown", function (e) {
-  if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
-    e.preventDefault();
-    if (opener_ && replyOrigin) try { opener_.postMessage({ type: "sfx-toggle" }, replyOrigin); } catch (x) {}
-  }
-});
-
-startEngine();
-if (opener_) { try { opener_.postMessage({ type: "sfx-ready" }, "*"); } catch (e) {} }
-else $("link").textContent = "open via the bookmarklet";
+var helper = new URL("helper.html", location.href).href;
+var code = "(" + bookmarklet.toString() + ")(" + JSON.stringify(helper) + ");";
+document.getElementById("bm").href = "javascript:" + encodeURIComponent(code);
 </script></body></html>
