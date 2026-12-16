@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Ch3ckmatr mod</title>
+<html lang="en"><head><meta charset="utf-8"><title>Ch3ckmatr Mod</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   :root{color-scheme:dark}
@@ -51,8 +51,8 @@ body {
 #eval { min-width: 62px; color: #fff6ed; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .eval-bar { height: 16px; flex: 1; overflow: hidden; border: 1px solid rgba(235,196,159,.4); border-radius: 999px; background: rgba(48,30,27,.88); }
 #fill { width: 50%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #bc122d, #e74e4a 65%, #ffd27b); transition: width .3s ease; }
-#best { min-height: 34px; margin-bottom: 12px; color: #ffe3a2; font-size: 25px; font-weight: 850; letter-spacing: .5px; }
-#pv { min-height: 2.2em; color: #d3bdb3; font-size: 12px; line-height: 1.8; word-break: break-word; }
+#best { min-height: 34px; margin-bottom: 12px; color: #ffe3a2; font-size: 18px; font-weight: 800; line-height: 1.55; letter-spacing: .3px; white-space: pre-line; }
+#pv { min-height: 2.2em; color: #d3bdb3; font-size: 11px; line-height: 1.65; white-space: pre-line; word-break: break-word; }
 .row { margin: 8px 0; }
 #dl { color: #f05454; font-size: 15px; font-variant-numeric: tabular-nums; }
 input[type="range"] { display: block; width: 100%; margin: 10px 0 15px; accent-color: #dd3341; cursor: pointer; }
@@ -139,7 +139,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             <path d="M11.7 9.6 21 7.4" fill="none" stroke="#f4d18c" stroke-linecap="round" stroke-width=".8"/>
           </svg>
         </span>
-        <h1 class="brand-name">Ch3ckmatr</h1>
+        <h1 class="brand-name">Ch3ckmatr Mod</h1>
       </div>
       <span class="dim" id="link">waiting for chess.com…</span>
     </header>
@@ -155,10 +155,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </div>
     </section>
 
-    <section class="card best-card" aria-label="Best move">
+    <section class="card best-card" aria-label="Top three moves">
       <div class="best-heading">
-        <span class="label">Best move</span>
-        <span class="label">Engine pick</span>
+        <span class="label">Top 3 moves</span>
+        <span class="label">Ranked candidates</span>
       </div>
       <div id="best">–</div>
       <div class="label">Principal variation</div>
@@ -188,6 +188,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 var $ = function (id) { return document.getElementById(id); };
 var worker, ready = false, queue = [], pending = [], active = null, last = null;
 var depth = 16, side = "auto", replyOrigin = null;
+var iterationDepth = 0, variations = {};
 var opener_ = window.opener || (window.parent !== window ? window.parent : null);
 try { depth = +localStorage.getItem("sfxDepth") || 16; } catch (e) {}
 $("depth").value = depth; $("dl").textContent = depth;
@@ -196,9 +197,9 @@ function post(c) { if (ready) worker.postMessage(c); else queue.push(c); }
 
 function parseInfo(line) {
   if (line.indexOf("info ") !== 0 || line.indexOf(" pv ") < 0) return null;
-  var d = / depth (\d+)/.exec(line), s = / score (cp|mate) (-?\d+)/.exec(line);
+  var d = / depth (\d+)/.exec(line), m = / multipv (\d+)/.exec(line), s = / score (cp|mate) (-?\d+)/.exec(line);
   if (!d || !s || / (lowerbound|upperbound)/.test(line)) return null;
-  return { depth: +d[1], type: s[1], value: +s[2], pv: line.split(" pv ")[1].trim().split(/\s+/) };
+  return { depth: +d[1], multipv: m ? +m[1] : 1, type: s[1], value: +s[2], pv: line.split(" pv ")[1].trim().split(/\s+/) };
 }
 function fmt(sc) {
   if (sc.mate !== undefined) return sc.mate === 0 ? "0-1" : (sc.mate < 0 ? "-" : "") + "M" + Math.abs(sc.mate);
@@ -220,7 +221,7 @@ function startEngine() {
 }
 function onLine(line) {
   if (line === "uciok") {
-    ready = true; worker.postMessage("setoption name Hash value 32"); worker.postMessage("isready");
+    ready = true; worker.postMessage("setoption name Hash value 32"); worker.postMessage("setoption name MultiPV value 3"); worker.postMessage("isready");
     queue.splice(0).forEach(function (c) { worker.postMessage(c); });
     $("status").textContent = "Engine ready"; return;
   }
@@ -228,21 +229,31 @@ function onLine(line) {
     var id = pending.shift();
     if (!active || active.id !== id) return;
     var mv = line.split(/\s+/)[1];
-    if (!mv || mv === "(none)") { $("best").textContent = "–"; $("pv").textContent = ""; $("status").textContent = "No legal moves (game over)"; reply({ type: "sfx-move", key: active.key, uci: "(none)" }); return; }
-    $("best").textContent = mv;
+    if (!mv || mv === "(none)") { $("best").textContent = "–"; $("pv").textContent = ""; $("status").textContent = "No legal moves (game over)"; reply({ type: "sfx-moves", key: active.key, moves: [] }); return; }
+    if (!variations[1]) variations[1] = { uci: mv, pv: [mv] };
+    else variations[1].uci = mv;
+    var finalMoves = [1, 2, 3].map(function (rank) { return variations[rank]; }).filter(Boolean);
+    $("best").textContent = finalMoves.map(function (move, i) { return (i + 1) + ". " + move.uci; }).join("\n");
     $("status").textContent = "Done · depth " + (last ? last.depth : depth);
-    reply({ type: "sfx-move", key: active.key, uci: mv, done: true });
+    reply({ type: "sfx-moves", key: active.key, moves: finalMoves.map(function (move) { return move.uci; }), done: true });
     return;
   }
   if (!active || pending.length > 1) return;
   var info = parseInfo(line); if (!info) return;
+  if (info.depth < iterationDepth || info.multipv < 1 || info.multipv > 3) return;
+  if (info.depth > iterationDepth) { iterationDepth = info.depth; variations = {}; }
   var sign = active.turn === "w" ? 1 : -1;
   var sc = info.type === "mate" ? { mate: info.value * sign } : { cp: info.value * sign };
-  last = { depth: info.depth };
-  $("eval").textContent = fmt(sc); $("fill").style.width = winPct(sc).toFixed(1) + "%";
-  $("best").textContent = info.pv[0]; $("pv").textContent = info.pv.slice(0, 8).join(" ");
+  variations[info.multipv] = { uci: info.pv[0], pv: info.pv.slice(0, 8) };
+  if (info.multipv === 1) {
+    last = { depth: info.depth };
+    $("eval").textContent = fmt(sc); $("fill").style.width = winPct(sc).toFixed(1) + "%";
+  }
+  var shownMoves = [1, 2, 3].map(function (rank) { return variations[rank]; }).filter(Boolean);
+  $("best").textContent = shownMoves.map(function (move, i) { return (i + 1) + ". " + move.uci; }).join("\n");
+  $("pv").textContent = shownMoves.map(function (move, i) { return (i + 1) + ". " + move.pv.join(" "); }).join("\n");
   $("status").textContent = "Depth " + info.depth + " / " + depth + " …";
-  if (info.depth >= Math.min(6, depth)) reply({ type: "sfx-move", key: active.key, uci: info.pv[0], depth: info.depth });
+  reply({ type: "sfx-moves", key: active.key, moves: shownMoves.map(function (move) { return move.uci; }), depth: info.depth });
 }
 
 var position = null;
@@ -252,7 +263,7 @@ function analyze() {
   var fen = position.placement + " " + turn + " " + position.castling + " " + ep + " 0 1";
   if (pending.length) post("stop");
   active = { id: Date.now() + Math.random(), key: position.key, turn: turn };
-  pending.push(active.id); last = null;
+  pending.push(active.id); last = null; iterationDepth = 0; variations = {};
   $("eval").textContent = "…"; $("best").textContent = "…"; $("pv").textContent = ""; $("status").textContent = "Thinking…";
   post("position fen " + fen); post("go depth " + depth);
 }
