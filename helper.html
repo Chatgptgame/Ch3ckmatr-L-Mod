@@ -106,6 +106,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #gate label { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0; color: #fff3e7; font-size: 12px; text-align: left; cursor: pointer; }
 #gate input { margin-top: 2px; accent-color: #dd3341; }
 #unlock { width: 100%; border-color: #ec6860; background: linear-gradient(135deg, #d32939, #9b1227); color: #fff7ed; font-weight: 750; }
+
+/* Match result panel */
+.result-card{border-color:rgba(222,91,67,.9);background:linear-gradient(125deg,rgba(77,12,19,.97),rgba(32,7,11,.96));}
+.result-main{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.result-status{font-size:23px;font-weight:900;letter-spacing:1px;color:#f5c779;}
+.result-sub{color:#d3bdb3;font-size:11px;margin-top:3px;}
+.result-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(242,191,110,.6);border-radius:12px;background:rgba(15,8,9,.4);font-size:21px;}
+.result-card.win .result-status{color:#8fdb80;}
+.result-card.loss .result-status{color:#ff7777;}
+.result-card.draw .result-status{color:#f5c779;}
+
 </style>
 </head>
 <body>
@@ -202,6 +213,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         <div class="ln"><i style="background:#ffd84a"></i><b class="sc">–</b><span class="mv">–</span></div>
         <div class="ln"><i style="background:#ff5c5c"></i><b class="sc">–</b><span class="mv">–</span></div>
       </div>
+    </section>
+
+
+    <section class="card result-card" id="resultCard" aria-label="Match result">
+      <div class="card-heading"><span class="label">Match result</span><span class="label" id="resultTag">LIVE MATCH</span></div>
+      <div class="result-main"><div><div class="result-status" id="resultStatus">IN PROGRESS</div><div class="result-sub" id="resultDetail">Waiting for the game to finish…</div></div><div class="result-icon" id="resultIcon">♟</div></div>
     </section>
 
     <section class="card" aria-label="Analysis controls">
@@ -426,10 +443,31 @@ function analyze() {
   post("position fen " + fen); post("go depth " + depth);
 }
 
+function showMatchResult(value, detail) {
+  var v = String(value || "").toLowerCase().trim();
+  var card = $("resultCard"), status = $("resultStatus"), info = $("resultDetail"), icon = $("resultIcon"), tag = $("resultTag");
+  card.classList.remove("win", "loss", "draw");
+  if (["win", "won", "victory"].indexOf(v) !== -1) {
+    status.textContent = "VICTORY"; icon.textContent = "♛"; card.classList.add("win"); tag.textContent = "FINISHED";
+  } else if (["loss", "lost", "defeat"].indexOf(v) !== -1) {
+    status.textContent = "DEFEAT"; icon.textContent = "♟"; card.classList.add("loss"); tag.textContent = "FINISHED";
+  } else if (["draw", "tie", "stalemate", "1/2-1/2"].indexOf(v) !== -1) {
+    status.textContent = "DRAW"; icon.textContent = "½"; card.classList.add("draw"); tag.textContent = "FINISHED";
+  } else {
+    status.textContent = "IN PROGRESS"; icon.textContent = "♟"; tag.textContent = "LIVE MATCH";
+  }
+  info.textContent = detail || (tag.textContent === "FINISHED" ? "The game has ended." : "Waiting for the game to finish…");
+}
+
 window.addEventListener("message", function (ev) {
-  if (ev.source !== opener_ || !ev.data || ev.data.type !== "sfx-position") return;
+  if (ev.source !== opener_ || !ev.data) return;
   replyOrigin = ev.origin;
   var m = ev.data;
+  if (m.type === "sfx-result" || m.type === "sfx-game-result") {
+    showMatchResult(m.result || m.outcome || m.status, m.detail || m.reason || "");
+    return;
+  }
+  if (m.type !== "sfx-position") return;
   if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^([KQkq]+|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
   position = m; $("link").textContent = "connected";
   if (autoOn) analyze();
