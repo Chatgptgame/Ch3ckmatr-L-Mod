@@ -112,8 +112,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-card">
     <h2 id="gate-title">Before you continue</h2>
-    <p>This tool is for reviewing positions copied from Lichess analysis boards or completed games. Do not use it to get assistance during live games or tournaments.</p>
-    <label><input type="checkbox" id="ok"><span>I accept that if I use this menu in any way and get banned, the creator is not responsible.</span></label>
+    <p>This tool reads positions only from Lichess analysis/review pages. It is not for live games or tournaments.</p>
+    <label><input type="checkbox" id="ok"><span>I will use this only to review completed games and study positions, not during live games or tournaments.</span></label>
     <button id="unlock" type="button" disabled>Unlock menu</button>
   </div>
 </div>
@@ -176,13 +176,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         </span>
         <h1 class="brand-name">Ch3ckmatr Mod</h1>
       </div>
-      <span class="dim" id="link">paste a Lichess FEN below</span>
+      <span class="dim" id="link">waiting for Lichess analysis board…</span>
     </header>
 
-    <section class="card" aria-label="Lichess FEN input">
-      <div class="best-heading"><span class="label">Lichess position (FEN)</span><span class="label">Analysis only</span></div>
-      <textarea id="fenInput" rows="3" spellcheck="false" placeholder="Paste the FEN copied from a Lichess analysis board…" style="width:100%;resize:vertical;box-sizing:border-box;background:#171514;color:#fff3e7;border:1px solid #6b4a3b;border-radius:8px;padding:9px;font:12px/1.45 ui-monospace,monospace"></textarea>
-      <div class="controls" style="margin-top:8px"><button id="loadFen" type="button">Load position</button><span id="fenStatus" class="dim">Waiting for FEN</span></div>
+    <section class="card" aria-label="Lichess connection">
+      <div class="best-heading"><span class="label">Lichess analysis board</span><span class="label">Automatic position</span></div>
+      <div id="fenStatus" class="dim">Waiting for a position from the Lichess analysis board…</div>
     </section>
 
     <section class="card" aria-label="Position evaluation">
@@ -418,34 +417,33 @@ function onLine(line) {
 }
 
 var position = null;
-function readFenInput() {
-  var raw = $("fenInput").value.trim();
-  var parts = raw.split(/\s+/);
-  if (parts.length < 4) throw new Error("FEN needs at least 4 fields.");
-  var placement = parts[0], turn = parts[1], castling = parts[2], ep = parts[3];
-  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(placement) || !/^[wb]$/.test(turn) || !/^(KQ?k?q?|Q?k?q?|kq?|q|-)$/.test(castling) || !/^([a-h][36]|-)$/.test(ep)) throw new Error("That does not look like a valid FEN.");
-  var rows = placement.split("/");
-  if (rows.length !== 8 || rows.some(function(row) { var n=0; for (var i=0;i<row.length;i++) { var c=row[i]; if (/[1-8]/.test(c)) n += +c; else if (/[pnbrqkPNBRQK]/.test(c)) n++; else return true; } return n !== 8; })) throw new Error("FEN board layout is invalid.");
-  if ((placement.match(/K/g)||[]).length !== 1 || (placement.match(/k/g)||[]).length !== 1) throw new Error("FEN must contain one king for each side.");
-  return { placement: placement, turn: turn, castling: castling || "-", ep: ep, key: raw };
-}
 function analyze() {
-  if (!unlocked) return;
-  try { position = readFenInput(); $("fenStatus").textContent = "Position loaded"; }
-  catch (err) { $("fenStatus").textContent = err.message; $("status").textContent = err.message; return; }
-  var turn = side === "auto" ? position.turn : side, ep = side === "auto" ? position.ep : "-";
+  if (!unlocked || !position) return;
+  var turn = side === "auto" ? position.turn : side;
+  var ep = side === "auto" ? position.ep : "-";
   var fen = position.placement + " " + turn + " " + position.castling + " " + ep + " 0 1";
   if (pending.length) post("stop");
   active = { id: Date.now() + Math.random(), key: position.key, turn: turn };
   pending.push(active.id); last = null;
   clearLines();
   computeBook(turn);
-  if (bookMove) reply({ type: "sfx-move", key: active.key, moves: [bookMove], depth: 0, done: false });  // show the book arrow right away
+  if (bookMove) reply({ type: "sfx-move", key: active.key, moves: [bookMove], depth: 0, done: false });
   $("eval").textContent = "…"; $("best").textContent = "…"; $("status").textContent = "Thinking…";
   post("position fen " + fen); post("go depth " + depth);
 }
 
-// Positions are loaded manually from FEN copied from Lichess analysis/review.
+// Receive only messages from the Lichess tab that opened this helper.
+window.addEventListener("message", function(ev) {
+  if (ev.source !== opener_ || ev.origin !== "https://lichess.org" || !ev.data || ev.data.type !== "sfx-position") return;
+  replyOrigin = ev.origin;
+  var m = ev.data;
+  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^(KQ?k?q?|Q?k?q?|kq?|q|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
+  position = { placement: m.placement, turn: m.turn, castling: m.castling || "-", ep: m.ep || "-", key: String(m.key || [m.placement,m.turn,m.castling,m.ep].join(" ")) };
+  $("link").textContent = "connected to Lichess";
+  $("fenStatus").textContent = "Position detected · " + (m.turn === "w" ? "White" : "Black") + " to move";
+  if (autoOn && unlocked) analyze();
+  else if (unlocked) $("status").textContent = "Position detected. Press Analyze when ready.";
+});
 
 /* disclaimer gate */
 $("ok").onchange = function () { $("unlock").disabled = !this.checked; };
@@ -474,8 +472,6 @@ $("depth").oninput = function () { $("dl").textContent = this.value; };
 $("depth").onchange = function () { depth = +this.value; try { localStorage.setItem("sfxDepth", depth); } catch (e) {} if (autoOn) analyze(); };
 $("side").onchange = function () { side = this.value; if (autoOn) analyze(); };
 $("again").onclick = analyze;
-$("loadFen").onclick = analyze;
-$("fenInput").addEventListener("keydown", function(e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") analyze(); });
 
 document.addEventListener("keydown", function (e) {
   if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
