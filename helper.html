@@ -112,7 +112,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-card">
     <h2 id="gate-title">Before you continue</h2>
-    <p>This menu is meant for analysis boards and bot games. Using it in any other way may break Chess.com's fair play rules and can get your account banned.</p>
+    <p>This tool is for reviewing positions copied from Lichess analysis boards or completed games. Do not use it to get assistance during live games or tournaments.</p>
     <label><input type="checkbox" id="ok"><span>I accept that if I use this menu in any way and get banned, the creator is not responsible.</span></label>
     <button id="unlock" type="button" disabled>Unlock menu</button>
   </div>
@@ -176,8 +176,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         </span>
         <h1 class="brand-name">Ch3ckmatr Mod</h1>
       </div>
-      <span class="dim" id="link">waiting for chess.com…</span>
+      <span class="dim" id="link">paste a Lichess FEN below</span>
     </header>
+
+    <section class="card" aria-label="Lichess FEN input">
+      <div class="best-heading"><span class="label">Lichess position (FEN)</span><span class="label">Analysis only</span></div>
+      <textarea id="fenInput" rows="3" spellcheck="false" placeholder="Paste the FEN copied from a Lichess analysis board…" style="width:100%;resize:vertical;box-sizing:border-box;background:#171514;color:#fff3e7;border:1px solid #6b4a3b;border-radius:8px;padding:9px;font:12px/1.45 ui-monospace,monospace"></textarea>
+      <div class="controls" style="margin-top:8px"><button id="loadFen" type="button">Load position</button><span id="fenStatus" class="dim">Waiting for FEN</span></div>
+    </section>
 
     <section class="card" aria-label="Position evaluation">
       <div class="card-heading">
@@ -412,8 +418,21 @@ function onLine(line) {
 }
 
 var position = null;
+function readFenInput() {
+  var raw = $("fenInput").value.trim();
+  var parts = raw.split(/\s+/);
+  if (parts.length < 4) throw new Error("FEN needs at least 4 fields.");
+  var placement = parts[0], turn = parts[1], castling = parts[2], ep = parts[3];
+  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(placement) || !/^[wb]$/.test(turn) || !/^(KQ?k?q?|Q?k?q?|kq?|q|-)$/.test(castling) || !/^([a-h][36]|-)$/.test(ep)) throw new Error("That does not look like a valid FEN.");
+  var rows = placement.split("/");
+  if (rows.length !== 8 || rows.some(function(row) { var n=0; for (var i=0;i<row.length;i++) { var c=row[i]; if (/[1-8]/.test(c)) n += +c; else if (/[pnbrqkPNBRQK]/.test(c)) n++; else return true; } return n !== 8; })) throw new Error("FEN board layout is invalid.");
+  if ((placement.match(/K/g)||[]).length !== 1 || (placement.match(/k/g)||[]).length !== 1) throw new Error("FEN must contain one king for each side.");
+  return { placement: placement, turn: turn, castling: castling || "-", ep: ep, key: raw };
+}
 function analyze() {
-  if (!position || !unlocked) return;
+  if (!unlocked) return;
+  try { position = readFenInput(); $("fenStatus").textContent = "Position loaded"; }
+  catch (err) { $("fenStatus").textContent = err.message; $("status").textContent = err.message; return; }
   var turn = side === "auto" ? position.turn : side, ep = side === "auto" ? position.ep : "-";
   var fen = position.placement + " " + turn + " " + position.castling + " " + ep + " 0 1";
   if (pending.length) post("stop");
@@ -426,15 +445,7 @@ function analyze() {
   post("position fen " + fen); post("go depth " + depth);
 }
 
-window.addEventListener("message", function (ev) {
-  if (ev.source !== opener_ || !ev.data || ev.data.type !== "sfx-position") return;
-  replyOrigin = ev.origin;
-  var m = ev.data;
-  if (!/^[1-8pnbrqkPNBRQK\/]+$/.test(m.placement) || !/^[wb]$/.test(m.turn) || !/^([KQkq]+|-)$/.test(m.castling) || !/^([a-h][36]|-)$/.test(m.ep)) return;
-  position = m; $("link").textContent = "connected";
-  if (autoOn) analyze();
-  else if (unlocked) { computeBook(side === "auto" ? position.turn : side); $("status").textContent = "Auto-analyze is off. Press Re-analyze."; }
-});
+// Positions are loaded manually from FEN copied from Lichess analysis/review.
 
 /* disclaimer gate */
 $("ok").onchange = function () { $("unlock").disabled = !this.checked; };
@@ -463,6 +474,8 @@ $("depth").oninput = function () { $("dl").textContent = this.value; };
 $("depth").onchange = function () { depth = +this.value; try { localStorage.setItem("sfxDepth", depth); } catch (e) {} if (autoOn) analyze(); };
 $("side").onchange = function () { side = this.value; if (autoOn) analyze(); };
 $("again").onclick = analyze;
+$("loadFen").onclick = analyze;
+$("fenInput").addEventListener("keydown", function(e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") analyze(); });
 
 document.addEventListener("keydown", function (e) {
   if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === "e" || e.key === "E")) {
@@ -473,6 +486,5 @@ document.addEventListener("keydown", function (e) {
 
 computeBook("w");
 startEngine();
-if (opener_) { try { opener_.postMessage({ type: "sfx-ready" }, "*"); } catch (e) {} }
-else $("link").textContent = "open via the bookmarklet";
+$("link").textContent = "Lichess analysis mode";
 </script></body></html>
