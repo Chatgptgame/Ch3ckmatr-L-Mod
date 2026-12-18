@@ -99,7 +99,23 @@ body {
 
 /* ---------- layout ---------- */
 .stage { position: relative; z-index: 1; display: flex; justify-content: center; min-height: 100vh; padding: 44px 16px 28px; }
-.app { width: min(560px, 100%); margin: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.app { position: relative; width: min(560px, 100%); margin: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.resize-handle { position: absolute; z-index: 10; touch-action: none; }
+.resize-n, .resize-s { left: 12px; right: 12px; height: 8px; cursor: ns-resize; }
+.resize-n { top: 0; }
+.resize-s { bottom: 0; }
+.resize-e, .resize-w { top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; }
+.resize-e { right: 0; }
+.resize-w { left: 0; }
+.resize-ne, .resize-nw, .resize-se, .resize-sw { width: 14px; height: 14px; }
+.resize-ne, .resize-sw { cursor: nesw-resize; }
+.resize-nw, .resize-se { cursor: nwse-resize; }
+.resize-ne { top: 0; right: 0; }
+.resize-nw { top: 0; left: 0; }
+.resize-se { right: 0; bottom: 0; }
+.resize-sw { bottom: 0; left: 0; }
+.resize-se::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 8px; height: 8px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); opacity: .8; }
+.app.is-resizing { position: fixed; z-index: 5; margin: 0; overflow: auto; }
 
 /* ---------- header ---------- */
 .brand-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 2px 2px 6px; }
@@ -682,11 +698,81 @@ input[type="range"]::-moz-range-track { animation: none; }
       <div id="status" role="status">Starting engine…</div>
     </section>
     <p class="greeting"><span>🎅</span> Merry Christmas &amp; good games <span>🎁</span></p>
+    <span class="resize-handle resize-n" data-resize="n" aria-hidden="true"></span>
+    <span class="resize-handle resize-ne" data-resize="ne" aria-hidden="true"></span>
+    <span class="resize-handle resize-e" data-resize="e" aria-hidden="true"></span>
+    <span class="resize-handle resize-se" data-resize="se" aria-hidden="true"></span>
+    <span class="resize-handle resize-s" data-resize="s" aria-hidden="true"></span>
+    <span class="resize-handle resize-sw" data-resize="sw" aria-hidden="true"></span>
+    <span class="resize-handle resize-w" data-resize="w" aria-hidden="true"></span>
+    <span class="resize-handle resize-nw" data-resize="nw" aria-hidden="true"></span>
   </div>
 </main>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
+var app = document.querySelector(".app");
+var resizeState = null;
+app.addEventListener("pointerdown", function (e) {
+  var handle = e.target.closest("[data-resize]");
+  if (!handle || e.button !== 0) return;
+  e.preventDefault();
+  var rect = app.getBoundingClientRect();
+  var availableWidth = window.innerWidth;
+  var availableHeight = window.innerHeight;
+  var minWidth = Math.min(280, availableWidth);
+  var minHeight = Math.min(300, availableHeight);
+  var left = Math.max(0, Math.min(rect.left, availableWidth - minWidth));
+  var top = Math.max(0, Math.min(rect.top, availableHeight - minHeight));
+  var width = Math.min(rect.width, availableWidth - left);
+  var height = Math.min(rect.height, availableHeight - top);
+  app.classList.add("is-resizing");
+  app.style.left = left + "px";
+  app.style.top = top + "px";
+  app.style.width = width + "px";
+  app.style.height = height + "px";
+  app.style.maxWidth = "none";
+  app.style.maxHeight = "none";
+  resizeState = {
+    edge: handle.getAttribute("data-resize"),
+    x: e.clientX,
+    y: e.clientY,
+    left: left,
+    top: top,
+    right: left + width,
+    bottom: top + height,
+    minWidth: minWidth,
+    minHeight: minHeight,
+    maxWidth: availableWidth,
+    maxHeight: availableHeight
+  };
+  handle.setPointerCapture(e.pointerId);
+});
+window.addEventListener("pointermove", function (e) {
+  if (!resizeState) return;
+  var dx = e.clientX - resizeState.x;
+  var dy = e.clientY - resizeState.y;
+  var edge = resizeState.edge;
+  var left = resizeState.left;
+  var top = resizeState.top;
+  var width = resizeState.right - resizeState.left;
+  var height = resizeState.bottom - resizeState.top;
+  if (edge.indexOf("e") !== -1) width = Math.max(resizeState.minWidth, Math.min(resizeState.maxWidth - left, width + dx));
+  if (edge.indexOf("s") !== -1) height = Math.max(resizeState.minHeight, Math.min(resizeState.maxHeight - top, height + dy));
+  if (edge.indexOf("w") !== -1) {
+    width = Math.max(resizeState.minWidth, Math.min(resizeState.right, width - dx));
+    left = resizeState.right - width;
+  }
+  if (edge.indexOf("n") !== -1) {
+    height = Math.max(resizeState.minHeight, Math.min(resizeState.bottom, height - dy));
+    top = resizeState.bottom - height;
+  }
+  app.style.left = left + "px";
+  app.style.top = top + "px";
+  app.style.width = width + "px";
+  app.style.height = height + "px";
+});
+window.addEventListener("pointerup", function () { resizeState = null; });
 var worker, ready = false, queue = [], pending = [], active = null, last = null, lines = [null, null, null];
 var depth = 16, side = "auto", replyOrigin = null, unlocked = false, autoOn = true;
 var opening = "", bookMove = null, BOOKS = {};
